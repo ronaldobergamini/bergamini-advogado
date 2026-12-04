@@ -979,6 +979,16 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     body.sem-incluir .aviso-perm, body.sem-editar .aviso-perm { display: block; }
     .check-consulta { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.88rem; cursor: pointer; }
     .check-consulta input { width: 17px; height: 17px; margin-top: 0.15rem; accent-color: #C49A5A; flex-shrink: 0; }
+    /* Modais com formulário: o conteúdo rola e o rodapé (botões) fica sempre visível */
+    .modal-box > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .modal-box > form > .modal-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .modal-box > form > .modal-footer { flex-shrink: 0; }
+    .check-mini { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.8rem; font-weight: 500; color: #475569; cursor: pointer; margin-top: 0.4rem; text-transform: none; letter-spacing: 0; }
+    .check-mini input { width: 15px; height: 15px; accent-color: #C49A5A; margin: 0; }
+    .form-control:disabled { background: #eef1f4; color: #94a3b8; cursor: not-allowed; }
+    .input-unidade { display: flex; gap: 0.4rem; }
+    .input-unidade select { width: 78px; flex-shrink: 0; }
+    .input-unidade input { flex: 1 1 auto; min-width: 0; }
   </style>
 </head>
 <body>
@@ -1763,8 +1773,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
           <div class="grid-2">
             <div class="form-group">
-              <label for="cli-email">E-mail de Contato *</label>
+              <label for="cli-email" id="cli-email-label">E-mail de Contato *</label>
               <input type="email" id="cli-email" class="form-control" placeholder="cliente@exemplo.com.br" required>
+              <label class="check-mini" for="cli-sem-email">
+                <input type="checkbox" id="cli-sem-email" onchange="atualizarCamposCliente()"> Cliente não possui e-mail
+              </label>
             </div>
             <div class="form-group">
               <label for="cli-nasc">Data de Nascimento</label>
@@ -1786,8 +1799,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
                 <input type="text" id="cli-valor-causa" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
               </div>
               <div class="form-group">
-                <label for="cli-hon-valor">Valor dos Honorários (R$)</label>
-                <input type="text" id="cli-hon-valor" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
+                <label for="cli-hon-valor" id="cli-hon-valor-label">Valor dos Honorários (R$)</label>
+                <div class="input-unidade">
+                  <select id="cli-hon-tipo" class="form-control" onchange="atualizarCamposCliente()" title="Honorários em reais ou em percentual">
+                    <option value="R$">R$</option>
+                    <option value="%">%</option>
+                  </select>
+                  <input type="text" id="cli-hon-valor" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
+                </div>
               </div>
             </div>
             <div class="form-group">
@@ -1801,6 +1820,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
                   <option value="Não">Não</option>
                   <option value="Parcialmente">Parcialmente</option>
                   <option value="Sim">Sim</option>
+                  <option value="No êxito">No êxito</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1813,6 +1833,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <!-- Dados bancários -->
           <div class="form-section">
             <div class="form-section-title">Informações Bancárias do Cliente</div>
+            <div class="form-group">
+              <label class="check-mini" for="cli-banco-nao-inf" style="margin-top:0;">
+                <input type="checkbox" id="cli-banco-nao-inf" onchange="atualizarCamposCliente()"> Não informado
+              </label>
+            </div>
             <div class="grid-2">
               <div class="form-group">
                 <label for="cli-banco">Banco</label>
@@ -2571,15 +2596,17 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       tbody.innerHTML = filtered.map(c => {
         const procCount = processos.filter(p => p.cliente === c.nome && p.status === "Ativo" && !ehArquivado(p)).length;
         const h = c.honorarios || {};
-        const corPago = h.pago === "Sim" ? "badge-ativo" : (h.pago === "Parcialmente" ? "badge-suspenso" : "badge-arquivado");
+        const corPago = h.pago === "Sim" ? "badge-ativo" : ((h.pago === "Parcialmente" || h.pago === "No êxito") ? "badge-suspenso" : "badge-arquivado");
+        const txtPago = h.pago === "Sim" ? "Pago" : (h.pago === "Parcialmente" ? "Parcial" : (h.pago === "No êxito" ? "No êxito" : "Não pago"));
+        const valorHon = h.valor == null || h.valor === "" ? "" : (h.tipo === "%" ? " " + fmtMoeda(h.valor) + "%" : " R$ " + fmtMoeda(h.valor));
         const honor = (h.valor || h.forma || h.pago)
-          ? `<div style="margin-top:3px; font-size:0.75rem;">Honorários${h.valor ? " R$ " + fmtMoeda(h.valor) : ""}: <span class="badge-status ${corPago}" style="font-size:0.65rem;">${h.pago === "Sim" ? "Pago" : (h.pago === "Parcialmente" ? "Parcial" : "Não pago")}</span></div>` : "";
+          ? `<div style="margin-top:3px; font-size:0.75rem;">Honorários${valorHon}: <span class="badge-status ${corPago}" style="font-size:0.65rem;">${txtPago}</span></div>` : "";
         return `
           <tr>
             <td><strong style="color: var(--navy);">${escapeHtml(c.nome)}</strong>${honor}</td>
             <td><code>${escapeHtml(c.doc)}</code></td>
             <td>${escapeHtml(c.telefone)}</td>
-            <td>${escapeHtml(c.email)}</td>
+            <td>${c.semEmail && !c.email ? '<span style="color:#94a3b8;">Sem e-mail</span>' : escapeHtml(c.email)}</td>
             <td style="text-align: center;"><span class="badge-status badge-concluido" style="font-weight: 700;">${procCount}</span></td>
             <td style="text-align: right;">
               <div class="table-actions" style="justify-content: flex-end;">
@@ -2719,6 +2746,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       if (!obs) { alert("Escreva a atualização em \"Observações / Último Andamento\" antes de enviar."); return; }
       const cli = getStoredClientes().find(c => c.nome === nome) || {};
       const para = String(cli.email || "").trim();
+      if (cli.semEmail && !para) {
+        alert("O cliente " + nome + " está cadastrado como \"não possui e-mail\". Avise-o por telefone/WhatsApp."); return;
+      }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) {
         alert("O cliente " + nome + " não tem um e-mail válido no cadastro. Corrija em Clientes e tente de novo."); return;
       }
@@ -2753,19 +2783,47 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         $v("cli-tel", cli.telefone); $v("cli-email", cli.email);
         $v("cli-nasc", cli.nascimento); $v("cli-end", cli.endereco);
         $v("cli-valor-causa", fmtMoeda(cli.valorCausa));
+        $v("cli-hon-tipo", h.tipo === "%" ? "%" : "R$");
         $v("cli-hon-valor", fmtMoeda(h.valor)); $v("cli-hon-forma", h.forma);
         $v("cli-hon-pago", h.pago || "Não"); $v("cli-hon-obs", h.obs);
         $v("cli-banco", b.banco); $v("cli-conta-tipo", b.tipo || ""); $v("cli-agencia", b.agencia);
         $v("cli-conta", b.conta); $v("cli-pix", b.pix); $v("cli-titular", b.titular);
+        document.getElementById("cli-sem-email").checked = !!cli.semEmail;
+        document.getElementById("cli-banco-nao-inf").checked = !!b.naoInformado;
       } else {
         document.getElementById("modal-cliente-title").textContent = "Cadastrar Novo Cliente";
         document.getElementById("form-cliente").reset();
         $v("cli-id", "");
       }
+      atualizarCamposCliente();
+      const conteudo = document.querySelector("#form-cliente .modal-content");
+      if (conteudo) conteudo.scrollTop = 0;
       const soLerCli = cli ? !PERM.editar : !PERM.incluir;
       document.querySelector("#form-cliente button[type=submit]").style.display = soLerCli ? "none" : "";
       if (cli && soLerCli) document.getElementById("modal-cliente-title").textContent = "Dados do Cliente";
       document.getElementById("modal-cliente").classList.add("open");
+    }
+
+    // Liga/desliga campos conforme as opções marcadas no cadastro de cliente
+    function atualizarCamposCliente() {
+      const semEmail = document.getElementById("cli-sem-email").checked;
+      const email = document.getElementById("cli-email");
+      email.disabled = semEmail;
+      email.required = !semEmail;
+      if (semEmail) email.value = "";
+      email.placeholder = semEmail ? "Cliente sem e-mail" : "cliente@exemplo.com.br";
+      document.getElementById("cli-email-label").textContent = semEmail ? "E-mail de Contato" : "E-mail de Contato *";
+
+      const pct = document.getElementById("cli-hon-tipo").value === "%";
+      document.getElementById("cli-hon-valor-label").textContent = pct ? "Honorários (%)" : "Valor dos Honorários (R$)";
+      document.getElementById("cli-hon-valor").placeholder = pct ? "Ex.: 30" : "0,00";
+
+      const naoInf = document.getElementById("cli-banco-nao-inf").checked;
+      ["cli-banco", "cli-conta-tipo", "cli-agencia", "cli-conta", "cli-pix", "cli-titular"].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = naoInf;
+        if (naoInf) el.value = "";
+      });
     }
 
     function closeClientModal() {
@@ -2776,18 +2834,22 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       e.preventDefault();
       const g = id => document.getElementById(id).value.trim();
       const id = g("cli-id");
+      const semEmail = document.getElementById("cli-sem-email").checked;
+      const bancoNaoInf = document.getElementById("cli-banco-nao-inf").checked;
       let clientes = getStoredClientes();
       const antigo = id ? (clientes.find(c => c.id === id) || {}) : {};
       const novo = Object.assign(JSON.parse(JSON.stringify(antigo)), {
         id: id || ("cli-" + Date.now()),
-        nome: g("cli-nome"), doc: g("cli-doc"), telefone: g("cli-tel"), email: g("cli-email"),
+        nome: g("cli-nome"), doc: g("cli-doc"), telefone: g("cli-tel"),
+        email: semEmail ? "" : g("cli-email"), semEmail: semEmail,
         nascimento: g("cli-nasc"), endereco: g("cli-end"),
         valorCausa: lerMoeda(g("cli-valor-causa")),
         honorarios: {
+          tipo: g("cli-hon-tipo") === "%" ? "%" : "R$",
           valor: lerMoeda(g("cli-hon-valor")), forma: g("cli-hon-forma"),
           pago: g("cli-hon-pago"), obs: g("cli-hon-obs")
         },
-        banco: {
+        banco: bancoNaoInf ? { naoInformado: true } : {
           banco: g("cli-banco"), tipo: g("cli-conta-tipo"), agencia: g("cli-agencia"),
           conta: g("cli-conta"), pix: g("cli-pix"), titular: g("cli-titular")
         }
@@ -2991,12 +3053,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const clientes = getStoredClientes().map(c => {
         const h = c.honorarios || {}, b = c.banco || {};
         return {
-          "Nome / Razão Social": c.nome, "CPF/CNPJ": c.doc, "Telefone": c.telefone, "E-mail": c.email,
+          "Nome / Razão Social": c.nome, "CPF/CNPJ": c.doc, "Telefone": c.telefone, "E-mail": c.email || (c.semEmail ? "Não possui" : ""),
           "Nascimento": formatarDataBR(c.nascimento || ""), "Endereço": c.endereco || "",
           "Valor da Causa (R$)": c.valorCausa == null ? "" : c.valorCausa,
-          "Honorários (R$)": h.valor == null ? "" : h.valor, "Forma de pagamento": h.forma || "",
+          "Honorários": h.valor == null ? "" : h.valor, "Honorários em": h.valor == null ? "" : (h.tipo === "%" ? "%" : "R$"),
+          "Forma de pagamento": h.forma || "",
           "Pago?": h.pago || "", "Obs. pagamento": h.obs || "",
-          "Banco": b.banco || "", "Tipo de conta": b.tipo || "", "Agência": b.agencia || "",
+          "Banco": b.naoInformado ? "Não informado" : (b.banco || ""), "Tipo de conta": b.tipo || "", "Agência": b.agencia || "",
           "Conta": b.conta || "", "PIX": b.pix || "", "Titular": b.titular || ""
         };
       });
