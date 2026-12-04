@@ -1629,6 +1629,47 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             </div>
           </div>
 
+          <!-- Causa e honorários -->
+          <div class="form-section">
+            <div class="form-section-title">Causa e Honorários</div>
+            <div id="proc-hon-aviso" style="display:none; color:#92400e; background:#fef3c7; border:1px solid #fcd34d; border-radius:6px; padding:0.5rem 0.75rem; font-size:0.8rem; margin-bottom:0.75rem;">Valores trazidos do cadastro antigo do cliente. Confira se são deste processo e clique em "Salvar Processo".</div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="proc-valor-causa">Valor da Causa (R$)</label>
+                <input type="text" id="proc-valor-causa" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
+              </div>
+              <div class="form-group">
+                <label for="proc-hon-valor" id="proc-hon-valor-label">Valor dos Honorários (R$)</label>
+                <div class="input-unidade">
+                  <select id="proc-hon-tipo" class="form-control" onchange="atualizarCamposHonorarios()" title="Honorários em reais ou em percentual">
+                    <option value="R$">R$</option>
+                    <option value="%">%</option>
+                  </select>
+                  <input type="text" id="proc-hon-valor" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="proc-hon-forma">Como será pago</label>
+              <input type="text" id="proc-hon-forma" class="form-control" placeholder="Ex.: à vista no PIX; 3x de R$ 1.000; 30% no êxito">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="proc-hon-pago">Já foi pago?</label>
+                <select id="proc-hon-pago" class="form-control">
+                  <option value="Não">Não</option>
+                  <option value="Parcialmente">Parcialmente</option>
+                  <option value="Sim">Sim</option>
+                  <option value="No êxito">No êxito</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="proc-hon-obs">Observação do pagamento</label>
+                <input type="text" id="proc-hon-obs" class="form-control" placeholder="Ex.: 1ª parcela paga em 10/11">
+              </div>
+            </div>
+          </div>
+
           <!-- Processo arquivado? -->
           <div class="form-section">
             <div class="yesno-row">
@@ -1788,46 +1829,6 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="form-group">
             <label for="cli-end">Endereço</label>
             <input type="text" id="cli-end" class="form-control" placeholder="Rua, número, complemento, bairro, cidade/UF, CEP">
-          </div>
-
-          <!-- Causa e honorários -->
-          <div class="form-section">
-            <div class="form-section-title">Causa e Honorários</div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label for="cli-valor-causa">Valor da Causa (R$)</label>
-                <input type="text" id="cli-valor-causa" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
-              </div>
-              <div class="form-group">
-                <label for="cli-hon-valor" id="cli-hon-valor-label">Valor dos Honorários (R$)</label>
-                <div class="input-unidade">
-                  <select id="cli-hon-tipo" class="form-control" onchange="atualizarCamposCliente()" title="Honorários em reais ou em percentual">
-                    <option value="R$">R$</option>
-                    <option value="%">%</option>
-                  </select>
-                  <input type="text" id="cli-hon-valor" class="form-control campo-moeda" inputmode="decimal" placeholder="0,00">
-                </div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="cli-hon-forma">Como será pago</label>
-              <input type="text" id="cli-hon-forma" class="form-control" placeholder="Ex.: à vista no PIX; 3x de R$ 1.000; 30% no êxito">
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label for="cli-hon-pago">Já foi pago?</label>
-                <select id="cli-hon-pago" class="form-control">
-                  <option value="Não">Não</option>
-                  <option value="Parcialmente">Parcialmente</option>
-                  <option value="Sim">Sim</option>
-                  <option value="No êxito">No êxito</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="cli-hon-obs">Observação do pagamento</label>
-                <input type="text" id="cli-hon-obs" class="form-control" placeholder="Ex.: 1ª parcela paga em 10/11">
-              </div>
-            </div>
           </div>
 
           <!-- Dados bancários -->
@@ -2183,6 +2184,27 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       return Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    // Honorários de um processo. Processos antigos sem honorários usam o que
+    // estava no cadastro do cliente (antes os honorários ficavam no cliente).
+    function temDadosHonorarios(h, valorCausa) {
+      h = h || {};
+      return valorCausa != null || h.valor != null || !!h.forma || !!h.obs || (!!h.pago && h.pago !== "Não");
+    }
+    function honorariosDoProcesso(p) {
+      if (p && (p.honorarios || p.valorCausa != null)) return { valorCausa: p.valorCausa, h: p.honorarios || {}, herdado: false };
+      const cli = (p && getStoredClientes().find(c => c.nome === p.cliente)) || {};
+      if (temDadosHonorarios(cli.honorarios, cli.valorCausa)) return { valorCausa: cli.valorCausa, h: cli.honorarios || {}, herdado: true };
+      return { valorCausa: null, h: {}, herdado: false };
+    }
+    function resumoHonorarios(h) {
+      h = h || {};
+      if (!temDadosHonorarios(h, null)) return "";
+      const corPago = h.pago === "Sim" ? "badge-ativo" : ((h.pago === "Parcialmente" || h.pago === "No êxito") ? "badge-suspenso" : "badge-arquivado");
+      const txtPago = h.pago === "Sim" ? "Pago" : (h.pago === "Parcialmente" ? "Parcial" : (h.pago === "No êxito" ? "No êxito" : "Não pago"));
+      const valorHon = h.valor == null || h.valor === "" ? "" : (h.tipo === "%" ? " " + fmtMoeda(h.valor) + "%" : " R$ " + fmtMoeda(h.valor));
+      return `<div style="margin-top:3px; font-size:0.75rem;">Honorários${valorHon}: <span class="badge-status ${corPago}" style="font-size:0.65rem;">${txtPago}</span></div>`;
+    }
+
     // ---------- Normalização de registros antigos ----------
     function temPrazo(p) { return p.temPrazo !== undefined ? !!p.temPrazo && !!p.prazo : !!p.prazo; }
     function temAudiencia(p) { return !!p.temAudiencia && !!(p.audiencia && p.audiencia.data); }
@@ -2309,7 +2331,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         return `
         <tr>
           <td><strong style="color: var(--navy);">${escapeHtml(p.cnj)}</strong></td>
-          <td>${escapeHtml(p.cliente)}</td>
+          <td>${escapeHtml(p.cliente)}${resumoHonorarios(honorariosDoProcesso(p).h)}</td>
           <td>${escapeHtml(p.area)}</td>
           <td><span class="badge-status ${getBadgeClass(p.status)}">${escapeHtml(p.status)}</span></td>
           <td>${badgeArquivo(p)}</td>
@@ -2595,15 +2617,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
       tbody.innerHTML = filtered.map(c => {
         const procCount = processos.filter(p => p.cliente === c.nome && p.status === "Ativo" && !ehArquivado(p)).length;
-        const h = c.honorarios || {};
-        const corPago = h.pago === "Sim" ? "badge-ativo" : ((h.pago === "Parcialmente" || h.pago === "No êxito") ? "badge-suspenso" : "badge-arquivado");
-        const txtPago = h.pago === "Sim" ? "Pago" : (h.pago === "Parcialmente" ? "Parcial" : (h.pago === "No êxito" ? "No êxito" : "Não pago"));
-        const valorHon = h.valor == null || h.valor === "" ? "" : (h.tipo === "%" ? " " + fmtMoeda(h.valor) + "%" : " R$ " + fmtMoeda(h.valor));
-        const honor = (h.valor || h.forma || h.pago)
-          ? `<div style="margin-top:3px; font-size:0.75rem;">Honorários${valorHon}: <span class="badge-status ${corPago}" style="font-size:0.65rem;">${txtPago}</span></div>` : "";
         return `
           <tr>
-            <td><strong style="color: var(--navy);">${escapeHtml(c.nome)}</strong>${honor}</td>
+            <td><strong style="color: var(--navy);">${escapeHtml(c.nome)}</strong></td>
             <td><code>${escapeHtml(c.doc)}</code></td>
             <td>${escapeHtml(c.telefone)}</td>
             <td>${c.semEmail && !c.email ? '<span style="color:#94a3b8;">Sem e-mail</span>' : escapeHtml(c.email)}</td>
@@ -2669,6 +2685,15 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         setYesNo("arq", false);
         document.getElementById("proc-consulta").checked = true;
       }
+      const hp = honorariosDoProcesso(proc), h = hp.h;
+      $v("proc-valor-causa", fmtMoeda(hp.valorCausa));
+      $v("proc-hon-tipo", h.tipo === "%" ? "%" : "R$");
+      $v("proc-hon-valor", fmtMoeda(h.valor)); $v("proc-hon-forma", h.forma);
+      $v("proc-hon-pago", h.pago || "Não"); $v("proc-hon-obs", h.obs);
+      document.getElementById("proc-hon-aviso").style.display = hp.herdado ? "" : "none";
+      atualizarCamposHonorarios();
+      const conteudoProc = document.querySelector("#form-processo .modal-content");
+      if (conteudoProc) conteudoProc.scrollTop = 0;
       // Quem só pode visualizar abre o processo em modo leitura
       const soLer = proc ? !PERM.editar : !PERM.incluir;
       document.querySelector("#form-processo button[type=submit]").style.display = soLer ? "none" : "";
@@ -2703,7 +2728,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         temPrazo: YESNO.prazo,
         prazo: YESNO.prazo ? g("proc-prazo") : "",
         prazoDesc: YESNO.prazo ? g("proc-prazo-desc") : "",
-        temAudiencia: YESNO.aud
+        temAudiencia: YESNO.aud,
+        valorCausa: lerMoeda(g("proc-valor-causa")),
+        honorarios: {
+          tipo: g("proc-hon-tipo") === "%" ? "%" : "R$",
+          valor: lerMoeda(g("proc-hon-valor")), forma: g("proc-hon-forma"),
+          pago: g("proc-hon-pago"), obs: g("proc-hon-obs")
+        }
       });
       if (!YESNO.prazo) { novo.prazoCumprido = false; novo.prazoCumpridoObs = ""; }
       else if (antigo.prazo && antigo.prazo !== novo.prazo) { novo.prazoCumprido = false; }
@@ -2778,14 +2809,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const $v = (id, v) => { document.getElementById(id).value = v == null ? "" : v; };
       if (cli) {
         document.getElementById("modal-cliente-title").textContent = "Editar Cliente";
-        const h = cli.honorarios || {}, b = cli.banco || {};
+        const b = cli.banco || {};
         $v("cli-id", cli.id); $v("cli-nome", cli.nome); $v("cli-doc", cli.doc);
         $v("cli-tel", cli.telefone); $v("cli-email", cli.email);
         $v("cli-nasc", cli.nascimento); $v("cli-end", cli.endereco);
-        $v("cli-valor-causa", fmtMoeda(cli.valorCausa));
-        $v("cli-hon-tipo", h.tipo === "%" ? "%" : "R$");
-        $v("cli-hon-valor", fmtMoeda(h.valor)); $v("cli-hon-forma", h.forma);
-        $v("cli-hon-pago", h.pago || "Não"); $v("cli-hon-obs", h.obs);
         $v("cli-banco", b.banco); $v("cli-conta-tipo", b.tipo || ""); $v("cli-agencia", b.agencia);
         $v("cli-conta", b.conta); $v("cli-pix", b.pix); $v("cli-titular", b.titular);
         document.getElementById("cli-sem-email").checked = !!cli.semEmail;
@@ -2814,16 +2841,19 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       email.placeholder = semEmail ? "Cliente sem e-mail" : "cliente@exemplo.com.br";
       document.getElementById("cli-email-label").textContent = semEmail ? "E-mail de Contato" : "E-mail de Contato *";
 
-      const pct = document.getElementById("cli-hon-tipo").value === "%";
-      document.getElementById("cli-hon-valor-label").textContent = pct ? "Honorários (%)" : "Valor dos Honorários (R$)";
-      document.getElementById("cli-hon-valor").placeholder = pct ? "Ex.: 30" : "0,00";
-
       const naoInf = document.getElementById("cli-banco-nao-inf").checked;
       ["cli-banco", "cli-conta-tipo", "cli-agencia", "cli-conta", "cli-pix", "cli-titular"].forEach(id => {
         const el = document.getElementById(id);
         el.disabled = naoInf;
         if (naoInf) el.value = "";
       });
+    }
+
+    // Honorários: em R$ ou em %
+    function atualizarCamposHonorarios() {
+      const pct = document.getElementById("proc-hon-tipo").value === "%";
+      document.getElementById("proc-hon-valor-label").textContent = pct ? "Honorários (%)" : "Valor dos Honorários (R$)";
+      document.getElementById("proc-hon-valor").placeholder = pct ? "Ex.: 30" : "0,00";
     }
 
     function closeClientModal() {
@@ -2843,12 +2873,6 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         nome: g("cli-nome"), doc: g("cli-doc"), telefone: g("cli-tel"),
         email: semEmail ? "" : g("cli-email"), semEmail: semEmail,
         nascimento: g("cli-nasc"), endereco: g("cli-end"),
-        valorCausa: lerMoeda(g("cli-valor-causa")),
-        honorarios: {
-          tipo: g("cli-hon-tipo") === "%" ? "%" : "R$",
-          valor: lerMoeda(g("cli-hon-valor")), forma: g("cli-hon-forma"),
-          pago: g("cli-hon-pago"), obs: g("cli-hon-obs")
-        },
         banco: bancoNaoInf ? { naoInformado: true } : {
           banco: g("cli-banco"), tipo: g("cli-conta-tipo"), agencia: g("cli-agencia"),
           conta: g("cli-conta"), pix: g("cli-pix"), titular: g("cli-titular")
@@ -3051,22 +3075,22 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       let X;
       try { X = await carregarXLSX(); } catch (e) { alert(e.message); return; }
       const clientes = getStoredClientes().map(c => {
-        const h = c.honorarios || {}, b = c.banco || {};
+        const b = c.banco || {};
         return {
           "Nome / Razão Social": c.nome, "CPF/CNPJ": c.doc, "Telefone": c.telefone, "E-mail": c.email || (c.semEmail ? "Não possui" : ""),
           "Nascimento": formatarDataBR(c.nascimento || ""), "Endereço": c.endereco || "",
-          "Valor da Causa (R$)": c.valorCausa == null ? "" : c.valorCausa,
-          "Honorários": h.valor == null ? "" : h.valor, "Honorários em": h.valor == null ? "" : (h.tipo === "%" ? "%" : "R$"),
-          "Forma de pagamento": h.forma || "",
-          "Pago?": h.pago || "", "Obs. pagamento": h.obs || "",
           "Banco": b.naoInformado ? "Não informado" : (b.banco || ""), "Tipo de conta": b.tipo || "", "Agência": b.agencia || "",
           "Conta": b.conta || "", "PIX": b.pix || "", "Titular": b.titular || ""
         };
       });
       const processos = getStoredProcessos().map(p => {
         const a = p.audiencia || {};
+        const hp = honorariosDoProcesso(p), h = hp.h;
         return {
           "Nº CNJ": p.cnj, "Cliente": p.cliente, "Área": p.area, "Status": p.status,
+          "Valor da Causa (R$)": hp.valorCausa == null ? "" : hp.valorCausa,
+          "Honorários": h.valor == null ? "" : h.valor, "Honorários em": h.valor == null ? "" : (h.tipo === "%" ? "%" : "R$"),
+          "Forma de pagamento": h.forma || "", "Pago?": h.pago || "", "Obs. pagamento": h.obs || "",
           "Arquivado?": ehArquivado(p) ? "Sim" : "Não",
           "Há prazo?": temPrazo(p) ? "Sim" : "Não", "Data do prazo": temPrazo(p) ? formatarDataBR(p.prazo) : "",
           "O que fazer": p.prazoDesc || "", "Prazo cumprido?": temPrazo(p) ? (p.prazoCumprido ? "Sim" : "Não") : "",
