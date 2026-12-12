@@ -334,6 +334,20 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .link-btn:hover { color: var(--navy); }
     .btn-gold:disabled { opacity: 0.6; cursor: wait; }
     #btn-admin { text-decoration: none; border-color: rgba(196,154,90,0.6); color: #f3dcb2; }
+    /* Aplicativo do Cliente */
+    .app-titulo-linha { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .app-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 0.8rem; background: #fff; }
+    .app-card.app-novo { border-left: 4px solid #C49A5A; }
+    .app-card-topo { display: flex; justify-content: space-between; gap: 0.8rem; align-items: flex-start; }
+    .app-meta { font-size: 0.78rem; color: #64748b; margin-top: 0.15rem; }
+    .app-msg { white-space: pre-wrap; margin: 0.6rem 0; font-size: 0.9rem; }
+    .app-contatos { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; margin-bottom: 0.6rem; }
+    .app-rot { display: block; font-size: 0.78rem; font-weight: 600; color: #061529; margin: 0.4rem 0 0.25rem; }
+    .app-acoes { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.6rem; flex-wrap: wrap; }
+    .app-acoes select { flex: 1; min-width: 200px; }
+    .app-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.25rem 1rem; font-size: 0.85rem; margin: 0.6rem 0; }
+    .app-ok { background: #def7ec; color: #03543f; border-radius: 6px; padding: 0.5rem 0.7rem; font-size: 0.85rem; }
+    .app-pend { background: #fdf6b2; color: #723b13; border-radius: 6px; padding: 0.5rem 0.7rem; font-size: 0.85rem; }
     .badge-pend { background: #e02424; color: #fff; border-radius: 999px; font-size: 0.7rem; font-weight: 700; padding: 0 0.45rem; line-height: 1.35rem; min-width: 1.35rem; text-align: center; }
 
     /* Estrutura do Sistema */
@@ -1183,6 +1197,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             </a>
           </li>
           <li>
+            <a class="sidebar-link" onclick="switchNav('aplicativo', this)">
+              <svg class="sidebar-icon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              Aplicativo do Cliente <span id="badge-app" class="badge-pend" style="display:none; margin-left:auto;"></span>
+            </a>
+          </li>
+          <li>
             <a class="sidebar-link" onclick="switchNav('dados', this)">
               <svg class="sidebar-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               Salvar / Exportar
@@ -1522,6 +1542,39 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           </div>
         </section>
 
+
+        <!-- ========================================== -->
+        <!-- ABA: APLICATIVO DO CLIENTE (jp-app-interno.js) -->
+        <!-- ========================================== -->
+        <section id="view-aplicativo" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Aplicativo do Cliente</h2>
+              <p class="page-subtitle">Pedidos de atendimento e cadastros feitos pelo aplicativo (bergaminiadvocacia.com.br/app)</p>
+            </div>
+            <div>
+              <button class="btn-secondary" type="button" onclick="JPApp.copiarLink()">Copiar link do aplicativo</button>
+            </div>
+          </div>
+          <div id="app-aviso"></div>
+
+          <div class="panel-box">
+            <div class="app-titulo-linha">
+              <h3 class="panel-title" style="margin:0;">Pedidos de atendimento</h3>
+              <select class="form-control" style="width:auto;" onchange="JPApp.filtrar(this.value)">
+                <option value="abertos">Em aberto</option>
+                <option value="todos">Todos</option>
+              </select>
+            </div>
+            <div id="app-pedidos"><p class="hint">Carregando...</p></div>
+          </div>
+
+          <div class="panel-box">
+            <h3 class="panel-title">Clientes do aplicativo</h3>
+            <p class="hint" style="margin-top:0;">Confira o CPF e clique em <strong>Liberar processos</strong> para ligar o cadastro a um cliente da carteira. Só depois disso a pessoa vê os processos no aplicativo (status, prazo em aberto e audiência, como na Consulta Processual do site).</p>
+            <div id="app-clientes"><p class="hint">Carregando...</p></div>
+          </div>
+        </section>
 
         <!-- ========================================== -->
         <!-- ABA 6: SALVAR / EXPORTAR                   -->
@@ -3232,6 +3285,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       function agendarConferencia() {
         clearTimeout(timerConferir);
         timerConferir = setTimeout(conferirConsulta, 1200);
+        // Aplicativo do Cliente: republica os processos dos clientes liberados
+        window.JP_PRONTO = CARREGOU.processos && CARREGOU.clientes;
+        if (window.JPApp) window.JPApp.agendarSinc(window.JP_PRONTO);
       }
       async function conferirConsulta() {
         if (!(PERM.editar || PERM.incluir) || !CARREGOU.processos || !CARREGOU.clientes) return;
@@ -3274,6 +3330,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         $("bloco-restaurar").style.display = admin ? "block" : "none";
         loginView.style.display = "none";
         appView.style.display = "flex";
+        window.JP_ENTROU = true;
+        if (window.JPApp) window.JPApp.iniciar();
         const erro = e => { console.error(e); alert("Erro ao carregar dados: " + traduz(e)); };
         assinaturas.push(onSnapshot(collection(db, "processos"), s => {
           CACHE.processos = s.docs.map(d => d.data()).sort(ordem); refreshAll();
@@ -3295,6 +3353,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       onAuthStateChanged(auth, async user => {
         if (cadastrando) return;
         assinaturas.forEach(f => f()); assinaturas = [];
+        window.JP_ENTROU = false;
+        if (window.JPApp) window.JPApp.parar();
         if (!user) { CARREGOU.processos = CARREGOU.clientes = false; mostrarLogin(); return; }
         try {
           if (ehAdminEmail(user)) { await user.reload(); await user.getIdToken(true); }
@@ -3569,5 +3629,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 })();
 
 </script>
+  <!-- Aplicativo do Cliente (pedidos de atendimento e cadastros) -->
+  <script type="module" src="jp-app-interno.js"></script>
 </body>
 </html>

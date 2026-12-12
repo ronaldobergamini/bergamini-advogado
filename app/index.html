@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bergamini Advocacia — Aplicativo do Cliente</title>
+  <meta name="description" content="Aplicativo do cliente da Bergamini Advocacia: peça atendimento e acompanhe o seu processo pelo celular.">
+  <meta name="theme-color" content="#061529">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bergamini">
+  <style>
+    :root {
+      --navy: #061529; --navy2: #0d2342; --gold: #C49A5A; --gold2: #d9b47a;
+      --bg: #f4f1ec; --card: #fff; --text: #1f2937; --muted: #64748b; --line: #e5e0d6;
+      --ok: #03543f; --okbg: #def7ec; --err: #9b1c1c; --errbg: #fde8e8; --warnbg: #fdf6b2; --warn: #723b13;
+      --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45;
+      -webkit-tap-highlight-color: transparent; min-height: 100vh;
+    }
+    a { color: var(--navy2); }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--navy); margin: 0 0 .5rem; }
+    h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
+    .topo {
+      background: var(--navy); color: #fff; padding: calc(var(--safe-t) + 14px) 18px 14px;
+      display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5;
+    }
+    .topo img { width: 38px; height: 38px; border-radius: 9px; }
+    .topo .marca { font-family: Georgia, serif; font-size: 1.1rem; line-height: 1.1; }
+    .topo .marca small { display: block; font-family: system-ui, sans-serif; font-size: .72rem; color: var(--gold2); letter-spacing: .06em; text-transform: uppercase; }
+    main { max-width: 560px; margin: 0 auto; padding: 18px 16px calc(96px + var(--safe-b)); }
+    .tela { display: none; } .tela.ativa { display: block; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(6,21,41,.08); border: 1px solid var(--line); }
+    label { display: block; font-size: .85rem; font-weight: 600; color: var(--navy); margin: 12px 0 4px; }
+    input, select, textarea {
+      width: 100%; font: inherit; font-size: 16px; padding: 12px; border: 1px solid #cfc8ba; border-radius: 10px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+    textarea { min-height: 120px; resize: vertical; }
+    .linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .linha3 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    .btn {
+      display: block; width: 100%; border: 0; border-radius: 10px; padding: 14px; font: inherit; font-weight: 700; cursor: pointer;
+      background: var(--navy); color: #fff; margin-top: 16px; text-align: center; text-decoration: none;
+    }
+    .btn.ouro { background: var(--gold); color: var(--navy); }
+    .btn.claro { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+    .btn.verde { background: #128C4B; color: #fff; }
+    .btn.perigo { background: #fff; color: var(--err); border: 1px solid #f0b4b4; }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .link { background: none; border: 0; color: var(--navy2); text-decoration: underline; font: inherit; cursor: pointer; padding: 6px 0; }
+    .centro { text-align: center; }
+    .msg { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: .92rem; }
+    .msg.erro { display: block; background: var(--errbg); color: var(--err); }
+    .msg.ok { display: block; background: var(--okbg); color: var(--ok); }
+    .msg.info { display: block; background: #e1effe; color: #1e429f; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .9rem; color: var(--text); }
+    .check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--gold); }
+    .dica { font-size: .82rem; color: var(--muted); margin: 4px 0 0; }
+    .boasvindas { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; border: 0; }
+    .boasvindas h2 { color: #fff; }
+    .boasvindas p { color: #dbe4f0; margin: 0; }
+    .atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .atalho { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 12px; text-align: center; font-weight: 700; color: var(--navy); cursor: pointer; font: inherit; }
+    .atalho svg { width: 30px; height: 30px; stroke: var(--gold); display: block; margin: 0 auto 8px; }
+    .abas {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
+      display: none; justify-content: space-around; padding: 6px 4px calc(6px + var(--safe-b)); z-index: 6;
+    }
+    .abas.mostrar { display: flex; }
+    .aba { background: none; border: 0; font: inherit; font-size: .72rem; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; cursor: pointer; flex: 1; }
+    .aba svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .aba.ativa { color: var(--navy); font-weight: 700; }
+    .aba.ativa svg { stroke: var(--gold); }
+    .pedido { border-left: 4px solid var(--gold); }
+    .pedido .topo-ped { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .selo { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .selo.nova { background: #e1effe; color: #1e429f; }
+    .selo.andamento { background: var(--warnbg); color: var(--warn); }
+    .selo.concluida { background: var(--okbg); color: var(--ok); }
+    .resposta { background: #f8f6f1; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: .92rem; white-space: pre-wrap; }
+    .proc h3 { font-family: system-ui, sans-serif; font-size: 1rem; word-break: break-all; }
+    .proc .area { color: var(--muted); font-size: .88rem; margin: 0 0 8px; }
+    .bloco { border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .bloco.sim { background: #fffaf0; border-color: #f3d9a4; }
+    .bloco strong { color: var(--navy); }
+    .bloco dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: .9rem; }
+    .bloco dt { color: var(--muted); } .bloco dd { margin: 0; }
+    .vazio { text-align: center; color: var(--muted); padding: 10px 0; }
+    .dado { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0ece4; font-size: .95rem; }
+    .dado span:first-child { color: var(--muted); }
+    .dado span:last-child { text-align: right; }
+    .aviso { background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+    .instalar { display: none; }
+    .instalar.mostrar { display: block; }
+    .modal { position: fixed; inset: 0; background: rgba(6,21,41,.6); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
+    .modal.aberto { display: flex; }
+    .modal .caixa { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 20px 18px calc(20px + var(--safe-b)); }
+    .modal .caixa h3 { margin-top: 14px; }
+    .modal .caixa p, .modal .caixa li { font-size: .92rem; }
+    .carregando { text-align: center; padding: 60px 0; color: var(--muted); }
+    .rodape { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <img src="icons/icon-192.png" alt="">
+    <div class="marca">Bergamini Advocacia<small>Aplicativo do cliente</small></div>
+  </header>
+
+  <main>
+    <!-- Carregando -->
+    <section class="tela ativa" id="t-carregando"><p class="carregando">Carregando...</p></section>
+
+    <!-- Entrar -->
+    <section class="tela" id="t-entrar">
+      <div class="card boasvindas">
+        <h2>Bem-vindo(a)</h2>
+        <p>Peça atendimento ao escritório e acompanhe o seu processo pelo celular.</p>
+      </div>
+      <form class="card" id="f-entrar" novalidate>
+        <h3>Entrar</h3>
+        <label for="e-email">E-mail</label>
+        <input id="e-email" type="email" autocomplete="email" inputmode="email" required>
+        <label for="e-senha">Senha</label>
+        <input id="e-senha" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit" id="b-entrar">Entrar</button>
+        <div class="centro"><button type="button" class="link" id="b-esqueci">Esqueci minha senha</button></div>
+        <div class="msg" id="m-entrar"></div>
+      </form>
+      <div class="card centro">
+        <p style="margin:0">Ainda não tem cadastro?</p>
+        <button class="btn ouro" type="button" id="b-ir-cadastro">Criar meu cadastro</button>
+      </div>
+      <div class="card instalar" id="c-instalar-1"></div>
+    </section>
+
+    <!-- Cadastro (também serve para completar o cadastro de quem já tem login) -->
+    <section class="tela" id="t-cadastro">
+      <form class="card" id="f-cadastro" novalidate>
+        <h3 id="cad-titulo">Criar cadastro</h3>
+        <p class="dica" id="cad-dica">Leva menos de 2 minutos. Seus dados ficam protegidos e só o escritório tem acesso.</p>
+        <label for="c-nome">Nome completo</label>
+        <input id="c-nome" autocomplete="name" required maxlength="120">
+        <label for="c-cpf">CPF</label>
+        <input id="c-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
+        <label for="c-tel">Telefone / WhatsApp (com DDD)</label>
+        <input id="c-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999" maxlength="16" required>
+        <div id="cad-email-bloco">
+          <label for="c-email">E-mail</label>
+          <input id="c-email" type="email" inputmode="email" autocomplete="email" required maxlength="120">
+        </div>
+        <label for="c-cep">CEP</label>
+        <input id="c-cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+        <label for="c-rua">Endereço (rua, avenida)</label>
+        <input id="c-rua" autocomplete="address-line1" required maxlength="150">
+        <div class="linha2">
+          <div><label for="c-num">Número</label><input id="c-num" autocomplete="off" maxlength="15"></div>
+          <div><label for="c-compl">Complemento</label><input id="c-compl" autocomplete="address-line2" maxlength="60"></div>
+        </div>
+        <label for="c-bairro">Bairro</label>
+        <input id="c-bairro" maxlength="80">
+        <div class="linha3">
+          <div><label for="c-cidade">Cidade</label><input id="c-cidade" autocomplete="address-level2" required maxlength="80"></div>
+          <div><label for="c-uf">UF</label><input id="c-uf" autocomplete="address-level1" maxlength="2" placeholder="RJ"></div>
+        </div>
+        <div id="cad-senha-bloco">
+          <label for="c-senha">Crie uma senha (mínimo 6 caracteres)</label>
+          <input id="c-senha" type="password" autocomplete="new-password" required>
+          <label for="c-senha2">Repita a senha</label>
+          <input id="c-senha2" type="password" autocomplete="new-password" required>
+        </div>
+        <label class="check" style="margin-top:16px"><input type="checkbox" id="c-aceite">
+          <span>Li e concordo com o <button type="button" class="link" data-abrir="privacidade" style="padding:0">Aviso de Privacidade</button> e autorizo o uso dos meus dados para o atendimento.</span></label>
+        <button class="btn ouro" type="submit" id="b-cadastrar">Criar cadastro</button>
+        <div class="msg" id="m-cadastro"></div>
+      </form>
+      <div class="centro" id="cad-voltar"><button class="link" type="button" data-ir="t-entrar">Já tenho cadastro: entrar</button></div>
+    </section>
+
+    <!-- Início -->
+    <section class="tela" id="t-inicio">
+      <div class="card boasvindas">
+        <h2 id="ola">Olá!</h2>
+        <p>O que você precisa hoje?</p>
+      </div>
+      <div class="atalhos">
+        <button class="atalho" type="button" data-aba="atendimento">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          Pedir atendimento</button>
+        <button class="atalho" type="button" data-aba="processos">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          Meus processos</button>
+      </div>
+      <div class="card" id="c-resumo"></div>
+      <div class="card instalar" id="c-instalar-2"></div>
+      <div class="card">
+        <h3>Fale direto com o escritório</h3>
+        <p class="dica">Dr. Ronaldo Bergamini — OAB/RJ 182.124</p>
+        <a class="btn verde" href="https://wa.me/5521999226406" target="_blank" rel="noopener">WhatsApp (21) 99922-6406</a>
+      </div>
+    </section>
+
+    <!-- Atendimento -->
+    <section class="tela" id="t-atendimento">
+      <form class="card" id="f-pedido" novalidate>
+        <h2>Pedir atendimento</h2>
+        <p class="dica">Conte o que aconteceu. O escritório recebe na hora e responde por aqui ou pelo contato que você escolher.</p>
+        <label for="p-assunto">Assunto</label>
+        <select id="p-assunto">
+          <option>Orientação jurídica</option>
+          <option>Tenho um caso novo</option>
+          <option>Dúvida sobre o meu processo</option>
+          <option>Agendar uma reunião</option>
+          <option>Outro assunto</option>
+        </select>
+        <label for="p-msg">Sua mensagem</label>
+        <textarea id="p-msg" maxlength="3000" placeholder="Explique com suas palavras. Ex.: fui demitido e não recebi as verbas..."></textarea>
+        <label for="p-contato">Como prefere ser respondido(a)?</label>
+        <select id="p-contato">
+          <option>WhatsApp</option>
+          <option>Ligação</option>
+          <option>E-mail</option>
+          <option>Pelo aplicativo</option>
+        </select>
+        <button class="btn ouro" type="submit" id="b-pedido">Enviar pedido</button>
+        <div class="msg" id="m-pedido"></div>
+      </form>
+      <h3 style="margin:18px 4px 10px">Meus pedidos</h3>
+      <div id="l-pedidos"><p class="vazio">Nenhum pedido ainda.</p></div>
+    </section>
+
+    <!-- Processos -->
+    <section class="tela" id="t-processos">
+      <h2 style="margin:0 4px 10px">Meus processos</h2>
+      <div id="l-processos"></div>
+      <form class="card" id="f-consulta" novalidate>
+        <h3>Consultar pelo número</h3>
+        <p class="dica">Tem o número do processo? Digite abaixo. Usamos o CPF do seu cadastro para confirmar que o processo é seu.</p>
+        <label for="q-num">Número do processo</label>
+        <input id="q-num" inputmode="numeric" autocomplete="off" placeholder="0000000-00.0000.0.00.0000">
+        <button class="btn" type="submit" id="b-consulta">Consultar</button>
+        <div class="msg" id="m-consulta"></div>
+        <div id="r-consulta"></div>
+      </form>
+      <p class="rodape">Informações registradas pelo escritório. Confirme datas sempre com o advogado.</p>
+    </section>
+
+    <!-- Perfil -->
+    <section class="tela" id="t-perfil">
+      <div class="card">
+        <h2>Meus dados</h2>
+        <div id="d-perfil"></div>
+        <button class="btn claro" type="button" id="b-editar">Corrigir meus dados</button>
+      </div>
+      <div class="card">
+        <h3>Privacidade</h3>
+        <p class="dica">Seus dados são usados só para o seu atendimento. Você pode pedir a exclusão a qualquer momento.</p>
+        <button class="btn claro" type="button" data-abrir="privacidade">Ler o Aviso de Privacidade</button>
+        <button class="btn perigo" type="button" id="b-excluir">Excluir minha conta</button>
+      </div>
+      <button class="btn" type="button" id="b-sair">Sair do aplicativo</button>
+      <p class="rodape">Bergamini Advocacia · <a href="../">bergaminiadvocacia.com.br</a></p>
+    </section>
+  </main>
+
+  <!-- Abas de baixo -->
+  <nav class="abas" id="abas">
+    <button class="aba" data-aba="inicio"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Início</button>
+    <button class="aba" data-aba="atendimento"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Atendimento</button>
+    <button class="aba" data-aba="processos"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>Processos</button>
+    <button class="aba" data-aba="perfil"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Meus dados</button>
+  </nav>
+
+  <!-- Aviso de Privacidade -->
+  <div class="modal" id="mod-privacidade" role="dialog" aria-modal="true" aria-labelledby="priv-tit">
+    <div class="caixa">
+      <h2 id="priv-tit">Aviso de Privacidade</h2>
+      <p>Este aplicativo é da <strong>Bergamini Advocacia</strong> (Dr. Ronaldo Bergamini, OAB/RJ 182.124), responsável pelos seus dados, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD).</p>
+      <h3>Quais dados coletamos</h3>
+      <p>Nome, CPF, endereço, e-mail, telefone e as mensagens que você envia pelo aplicativo.</p>
+      <h3>Para que usamos</h3>
+      <ul>
+        <li>Identificar você e responder aos seus pedidos de atendimento;</li>
+        <li>Mostrar as informações dos seus processos (o CPF confirma que o processo é seu);</li>
+        <li>Entrar em contato sobre o seu caso.</li>
+      </ul>
+      <p>Base legal: procedimentos preliminares e execução de contrato a seu pedido e exercício regular de direitos (art. 7º, V e VI, da LGPD).</p>
+      <h3>Com quem compartilhamos</h3>
+      <p>Não vendemos nem compartilhamos seus dados para publicidade. Eles ficam guardados com segurança no Google Firebase (serviço de nuvem usado pelo escritório) e só a equipe do escritório tem acesso. Cada cliente vê apenas os próprios dados e processos.</p>
+      <h3>Por quanto tempo</h3>
+      <p>Enquanto durar o atendimento e pelo prazo exigido por lei para a guarda de registros do escritório.</p>
+      <h3>Seus direitos</h3>
+      <p>Você pode, a qualquer momento, ver e corrigir seus dados (em "Meus dados"), excluir sua conta pelo próprio aplicativo, ou pedir informações e a exclusão completa pelo e-mail <a href="mailto:contato.bergaminiadvocacia@gmail.com">contato.bergaminiadvocacia@gmail.com</a> ou pelo WhatsApp (21) 99922-6406.</p>
+      <button class="btn" type="button" data-fechar>Entendi</button>
+    </div>
+  </div>
+
+  <!-- Corrigir dados -->
+  <div class="modal" id="mod-editar" role="dialog" aria-modal="true" aria-labelledby="ed-tit">
+    <form class="caixa" id="f-editar" novalidate>
+      <h2 id="ed-tit">Corrigir meus dados</h2>
+      <p class="dica">O CPF e o e-mail de acesso não podem ser trocados aqui. Se precisar, fale com o escritório.</p>
+      <label for="x-nome">Nome completo</label><input id="x-nome" maxlength="120">
+      <label for="x-tel">Telefone / WhatsApp</label><input id="x-tel" type="tel" inputmode="tel" maxlength="16">
+      <label for="x-cep">CEP</label><input id="x-cep" inputmode="numeric" maxlength="9">
+      <label for="x-rua">Endereço</label><input id="x-rua" maxlength="150">
+      <div class="linha2">
+        <div><label for="x-num">Número</label><input id="x-num" maxlength="15"></div>
+        <div><label for="x-compl">Complemento</label><input id="x-compl" maxlength="60"></div>
+      </div>
+      <label for="x-bairro">Bairro</label><input id="x-bairro" maxlength="80">
+      <div class="linha3">
+        <div><label for="x-cidade">Cidade</label><input id="x-cidade" maxlength="80"></div>
+        <div><label for="x-uf">UF</label><input id="x-uf" maxlength="2"></div>
+      </div>
+      <button class="btn ouro" type="submit" id="b-salvar">Salvar</button>
+      <button class="btn claro" type="button" data-fechar>Cancelar</button>
+      <div class="msg" id="m-editar"></div>
+    </form>
+  </div>
+
+  <script src="../firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

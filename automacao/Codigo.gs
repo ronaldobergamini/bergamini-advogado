@@ -13,7 +13,9 @@
                               só roda depois de configurado; veja
                               LEIA-ME-OneDrive.md)
      • A cada 5 minutos ..... e-mail avisando de novo pedido de acesso
-                              à Área Interna, com botões para aprovar
+                              à Área Interna, com botões para aprovar,
+                              e de novo pedido de atendimento / novo
+                              cadastro no Aplicativo do Cliente
 
    COMO INSTALAR: veja o arquivo LEIA-ME.md nesta mesma pasta.
    Depois de colar, rode UMA vez a função  instalar  (menu Executar).
@@ -262,6 +264,7 @@ function avisarCadastros() {
           emailNovoCadastro(u));
         gravarCampo("users", u._docId, "avisoCadastro", new Date().toISOString());
       });
+    avisarAplicativo();
   } catch (e) {
     // Roda a cada 5 min: avisa a falha no máximo uma vez por dia
     const props = PropertiesService.getScriptProperties();
@@ -270,6 +273,38 @@ function avisarCadastros() {
       avisarErro("aviso de novo cadastro", e);
     }
   }
+}
+
+/* ================= APLICATIVO DO CLIENTE (site/app) ================= */
+/** Roda junto com o aviso de cadastros (a cada 5 min): avisa por e-mail cada
+    novo pedido de atendimento e cada novo cliente que se cadastrou no aplicativo. */
+function avisarAplicativo() {
+  const painel = CFG.site + "/jurispro_gest_o_processual_2_.html";
+  lerDocs("app_solicitacoes")
+    .filter(p => !p.avisoEmail)
+    .forEach(p => {
+      const linhas = [
+        ["Cliente", p.nome || "—"], ["Assunto", p.assunto || "—"], ["Prefere contato por", p.contato || "—"],
+        ["Telefone", p.telefone || "—"], ["E-mail", p.email || "—"],
+        ["Enviado em", p.criadoEm ? Utilities.formatDate(new Date(p.criadoEm), CFG.fuso, "dd/MM/yyyy HH:mm") : "—"]
+      ];
+      enviar(destinoInterno(), "Novo pedido de atendimento pelo aplicativo — " + (p.nome || ""),
+        moldura("Novo pedido de atendimento",
+          fichaHtml(linhas) + "<p style='white-space:pre-wrap;background:#f8f6f1;padding:12px;border-radius:6px'>" + esc(p.mensagem || "") + "</p>" +
+          "<p>Responda pela Área Interna, aba <b>Aplicativo do Cliente</b>: <a href='" + painel + "'>abrir a Área Interna</a>.</p>"),
+        p.email || undefined);
+      gravarCampo("app_solicitacoes", p._docId, "avisoEmail", new Date().toISOString());
+    });
+  lerDocs("app_clientes")
+    .filter(c => !c.avisoEmail)
+    .forEach(c => {
+      enviar(destinoInterno(), "Novo cadastro no aplicativo — " + (c.nome || ""),
+        moldura("Novo cliente no aplicativo",
+          fichaHtml([["Nome", c.nome || "—"], ["Telefone", c.telefone || "—"], ["E-mail", c.email || "—"]]) +
+          "<p>Para a pessoa ver os processos no aplicativo, confira o CPF e clique em <b>Liberar processos</b> na Área Interna, aba <b>Aplicativo do Cliente</b>: " +
+          "<a href='" + painel + "'>abrir a Área Interna</a>.</p>"));
+      gravarCampo("app_clientes", c._docId, "avisoEmail", new Date().toISOString());
+    });
 }
 
 function emailNovoCadastro(u) {

@@ -13,6 +13,9 @@ rules_version = '2';
 //   Consulta Processual do site (coleção "consulta": só status, prazo em
 //   aberto e audiência; cada ficha só abre com nº do processo + 4 primeiros
 //   dígitos do CPF do cliente).
+// • Aplicativo do Cliente (site/app): cada cliente lê e corrige só o
+//   próprio cadastro, vê só os próprios pedidos de atendimento e só os
+//   próprios processos (depois que o escritório confere o cadastro).
 // • O script de e-mails automáticos usa a conta Google do advogado
 //   e não depende destas regras.
 // =====================================================================
@@ -93,6 +96,57 @@ service cloud.firestore {
       allow get: if true;
       allow list: if pode('incluir') || pode('editar');
       allow create: if pode('incluir') || pode('editar');
+      allow update: if pode('incluir') || pode('editar');
+      allow delete: if pode('editar');
+    }
+
+    // ================= APLICATIVO DO CLIENTE (pasta /app do site) =================
+    // Cada cliente cria a própria conta (e-mail e senha). Ele lê e corrige só o
+    // próprio cadastro, vê só os próprios pedidos e só os próprios processos.
+    // Os processos só aparecem depois que o escritório confere o cadastro
+    // ("verificado"), que o cliente não consegue marcar sozinho.
+    function dono(uid) { return logado() && request.auth.uid == uid; }
+    function texto(campo, max) {
+      return request.resource.data[campo] is string && request.resource.data[campo].size() <= max;
+    }
+
+    match /app_clientes/{uid} {
+      allow read: if dono(uid) || pode('visualizar');
+      allow create: if dono(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'cpf', 'telefone', 'email', 'endereco',
+             'verificado', 'aceitePrivacidade', 'aceiteEm', 'criadoEm'])
+        && request.resource.data.verificado == false
+        && request.resource.data.aceitePrivacidade == true
+        && texto('nome', 120) && texto('email', 120) && texto('telefone', 15)
+        && request.resource.data.cpf is string && request.resource.data.cpf.matches('^[0-9]{11}$')
+        && request.resource.data.endereco is map;
+      // O cliente corrige nome, telefone e endereço. CPF, e-mail e liberação, não.
+      allow update: if pode('editar') || pode('incluir')
+        || (dono(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'telefone', 'endereco', 'atualizadoEm'])
+            && texto('nome', 120) && texto('telefone', 15) && request.resource.data.endereco is map);
+      // LGPD: o próprio cliente pode excluir a conta
+      allow delete: if dono(uid) || pode('editar');
+    }
+
+    // Processos de cada cliente do aplicativo (gravados pela Área Interna)
+    match /app_processos/{uid} {
+      allow read: if dono(uid) || pode('visualizar');
+      allow create, update: if pode('incluir') || pode('editar');
+      allow delete: if dono(uid) || pode('incluir') || pode('editar');
+    }
+
+    // Pedidos de atendimento / orientação
+    match /app_solicitacoes/{id} {
+      allow read: if (logado() && resource.data.uid == request.auth.uid) || pode('visualizar');
+      allow create: if logado()
+        && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(database)/documents/app_clientes/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'telefone', 'email', 'assunto',
+             'mensagem', 'contato', 'status', 'criadoEm'])
+        && request.resource.data.status == 'nova'
+        && texto('mensagem', 3000) && texto('assunto', 80) && texto('contato', 40)
+        && texto('nome', 120) && texto('telefone', 15) && texto('email', 120);
       allow update: if pode('incluir') || pode('editar');
       allow delete: if pode('editar');
     }
