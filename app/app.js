@@ -28,7 +28,16 @@ const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quint
 const dia = iso => iso ? DIAS[new Date(iso + "T12:00:00").getDay()] : "";
 const fmtCNJ = n => { n = so(n); return n.length === 20 ? n.replace(/^(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})$/, "$1-$2.$3.$4.$5.$6") : n; };
 const cpfOculto = c => { c = so(c); return c.length === 11 ? "***." + c.slice(3, 6) + "." + c.slice(6, 9) + "-**" : "—"; };
-const fmtTel = t => { t = so(t); if (t.length === 11) return "(" + t.slice(0, 2) + ") " + t.slice(2, 7) + "-" + t.slice(7); if (t.length === 10) return "(" + t.slice(0, 2) + ") " + t.slice(2, 6) + "-" + t.slice(6); return t; };
+// Telefone: brasileiro (DDD + número) ou de outro país, começando com + e o código do país
+const ehIntl = t => /^\s*(\+|00)/.test(String(t || ""));
+const fmtTel = t => {
+  if (ehIntl(t)) return "+" + so(String(t).replace(/^\s*00/, ""));
+  t = so(t); if (t.length === 11) return "(" + t.slice(0, 2) + ") " + t.slice(2, 7) + "-" + t.slice(7); if (t.length === 10) return "(" + t.slice(0, 2) + ") " + t.slice(2, 6) + "-" + t.slice(6); return t;
+};
+// Valor guardado: "+351912345678" (exterior) ou "21999998888" (Brasil)
+const telGuardar = t => ehIntl(t) ? "+" + so(String(t).replace(/^\s*00/, "")).slice(0, 14) : so(t);
+const telValido = t => { const d = so(String(t).replace(/^\s*00/, "")); return ehIntl(t) ? d.length >= 8 && d.length <= 14 : d.length === 10 || d.length === 11; };
+const TEL_ERRO = "Informe o telefone com DDD. Se for de outro país, comece com + e o código do país (ex.: +351 912 345 678).";
 const fmtCEP = c => { c = so(c).slice(0, 8); return c.length > 5 ? c.slice(0, 5) + "-" + c.slice(5) : c; };
 const fmtQuando = t => { try { const d = t && t.toDate ? t.toDate() : null; return d ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "agora"; } catch (e) { return ""; } };
 
@@ -96,7 +105,11 @@ function mascaras(pref) {
   if (cpf) cpf.addEventListener("input", () => {
     cpf.value = so(cpf.value).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
   });
-  const tel = $(pref + "-tel"); tel.addEventListener("input", () => { const d = so(tel.value).slice(0, 11); tel.value = d.length >= 10 ? fmtTel(d) : d; });
+  const tel = $(pref + "-tel");
+  tel.addEventListener("input", () => {
+    if (ehIntl(tel.value)) { tel.value = "+" + tel.value.replace(/^\s*(\+|00)/, "").replace(/[^\d\s()-]/g, "").slice(0, 20); return; }
+    const d = so(tel.value).slice(0, 11); tel.value = d.length >= 10 ? fmtTel(d) : d;
+  });
   const cep = $(pref + "-cep");
   cep.addEventListener("input", async () => {
     cep.value = fmtCEP(cep.value);
@@ -157,14 +170,14 @@ function modoCadastro(completar) {
 $("f-cadastro").addEventListener("submit", async ev => {
   ev.preventDefault();
   const nome = $("c-nome").value.trim().replace(/\s+/g, " ");
-  const cpf = so($("c-cpf").value), tel = so($("c-tel").value);
+  const cpf = so($("c-cpf").value), tel = telGuardar($("c-tel").value);
   const email = completando ? String((USER && USER.email) || "").toLowerCase() : $("c-email").value.trim().toLowerCase();
   const end = lerEndereco("c");
   const senha = $("c-senha").value, senha2 = $("c-senha2").value;
   const erro = t => { msg("m-cadastro", t, "erro"); };
   if (nome.split(" ").length < 2) return erro("Digite o nome completo.");
   if (!cpfValido(cpf)) return erro("CPF inválido. Confira os números.");
-  if (tel.length < 10) return erro("Informe o telefone com DDD.");
+  if (!telValido($("c-tel").value)) return erro(TEL_ERRO);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro("Informe um e-mail válido.");
   if (!end.rua || !end.cidade) return erro("Informe o endereço e a cidade.");
   if (!completando) {
@@ -386,9 +399,9 @@ $("b-editar").addEventListener("click", () => {
 
 $("f-editar").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const nome = $("x-nome").value.trim().replace(/\s+/g, " "), tel = so($("x-tel").value), end = lerEndereco("x");
+  const nome = $("x-nome").value.trim().replace(/\s+/g, " "), tel = telGuardar($("x-tel").value), end = lerEndereco("x");
   if (nome.split(" ").length < 2) { msg("m-editar", "Digite o nome completo.", "erro"); return; }
-  if (tel.length < 10) { msg("m-editar", "Informe o telefone com DDD.", "erro"); return; }
+  if (!telValido($("x-tel").value)) { msg("m-editar", TEL_ERRO, "erro"); return; }
   if (!end.rua || !end.cidade) { msg("m-editar", "Informe o endereço e a cidade.", "erro"); return; }
   const b = $("b-salvar"); b.disabled = true;
   try {

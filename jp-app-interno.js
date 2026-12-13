@@ -17,7 +17,12 @@ const so = t => String(t || "").replace(/\D/g, "");
 const esc = t => escapeHtml(t == null ? "" : String(t));
 const hojeStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const fmtCPF = c => { c = so(c); return c.length === 11 ? c.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4") : c; };
-const fmtTel = t => { t = so(t); if (t.length === 11) return "(" + t.slice(0, 2) + ") " + t.slice(2, 7) + "-" + t.slice(7); if (t.length === 10) return "(" + t.slice(0, 2) + ") " + t.slice(2, 6) + "-" + t.slice(6); return t; };
+// Telefone: brasileiro (DDD + número) ou de outro país, começando com + e o código do país
+const ehIntl = t => /^\s*(\+|00)/.test(String(t || ""));
+const fmtTel = t => {
+  if (ehIntl(t)) return "+" + so(String(t).replace(/^\s*00/, ""));
+  t = so(t); if (t.length === 11) return "(" + t.slice(0, 2) + ") " + t.slice(2, 7) + "-" + t.slice(7); if (t.length === 10) return "(" + t.slice(0, 2) + ") " + t.slice(2, 6) + "-" + t.slice(6); return t;
+};
 const fmtQuando = t => { try { const d = t && t.toDate ? t.toDate() : null; return d ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; } catch (e) { return "—"; } };
 const ms = t => (t && t.toMillis ? t.toMillis() : 0);
 function textoEndereco(e) {
@@ -85,7 +90,7 @@ function renderPedidos() {
       '<p class="app-msg">' + esc(p.mensagem) + "</p>" +
       '<div class="app-contatos">' +
         (zap ? '<a href="' + esc(zap) + '" target="_blank" rel="noopener">WhatsApp ' + esc(fmtTel(p.telefone)) + "</a>" : "") +
-        (p.telefone ? '<a href="tel:+55' + so(p.telefone) + '">Ligar</a>' : "") +
+        (p.telefone ? '<a href="tel:' + (ehIntl(p.telefone) ? "+" : "+55") + so(p.telefone) + '">Ligar</a>' : "") +
         (p.email ? '<a href="mailto:' + esc(p.email) + "?subject=" + encodeURIComponent("Seu pedido de atendimento - Bergamini Advocacia") + '">' + esc(p.email) + "</a>" : "") +
       "</div>" +
       '<label class="app-rot" for="resp-' + p.id + '">Resposta que o cliente vê no aplicativo</label>' +
