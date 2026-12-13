@@ -45,8 +45,10 @@ export const usuarioValido = u => /^[a-z0-9._-]{3,30}$/.test(u);
 export const soDigitos = s => String(s || "").replace(/\D/g, "");
 
 export function linkZap(numero, texto) {
-  let n = soDigitos(numero);
-  if (n && n.length <= 11) n = "55" + n;
+  // Número de outro país (começa com + ou 00) vai como está; brasileiro ganha o 55
+  const exterior = /^\s*(\+|00)/.test(String(numero || ""));
+  let n = soDigitos(String(numero || "").replace(/^\s*00/, ""));
+  if (n && !exterior && n.length <= 11) n = "55" + n;
   return "https://wa.me/" + n + (texto ? "?text=" + encodeURIComponent(texto) : "");
 }
 
