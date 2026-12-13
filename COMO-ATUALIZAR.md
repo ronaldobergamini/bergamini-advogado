@@ -1,25 +1,24 @@
-# Como aplicar esta atualização — Aplicativo do Cliente (12/12/2026)
+# Como aplicar esta atualização (13/12/2026)
 
-O aplicativo fica em **https://bergaminiadvocacia.com.br/app/** (grátis, sem loja de aplicativos).
-O cliente abre o link no celular e toca em "Instalar" (Android) ou em
-Compartilhar > "Adicionar à Tela de Início" (iPhone).
+O site, a Área Interna e o aplicativo (https://bergaminiadvocacia.com.br/app/) já estão no ar.
+Faltam 2 passos manuais, feitos uma vez só.
 
-## 1. Regras do banco (Firebase) — OBRIGATÓRIO
-Sem este passo o aplicativo não consegue salvar cadastros nem pedidos.
-1. Abra https://console.firebase.google.com > projeto **bergamini-advogado**.
+## 1. Regras do banco (Firebase) — OBRIGATÓRIO para o aplicativo funcionar
+1. Abra https://console.firebase.google.com e entre com a conta dona do projeto **bergamini-advogado**.
 2. Menu **Firestore Database** > aba **Regras**.
 3. Apague tudo e cole o conteúdo do arquivo `automacao/firestore.rules` deste repositório.
 4. Clique em **Publicar**.
 
-## 2. Aviso por e-mail de novos pedidos (opcional, recomendado)
+## 2. Automação de e-mails (Google Apps Script)
+Faça na conta **contato.bergaminiadvocacia@gmail.com** (é por ela que os e-mails saem).
 1. Abra https://script.google.com > projeto JurisPro > arquivo `Codigo.gs`.
 2. Apague tudo e cole o novo `automacao/Codigo.gs`. Salve (Ctrl+S).
-3. Escolha a função `ativarAvisoCadastro` > Executar.
-A cada 5 minutos chega um e-mail para cada novo pedido de atendimento e cada novo cadastro no aplicativo.
+3. Em **Configurações do projeto** (engrenagem), marque "Mostrar arquivo de manifesto appsscript.json";
+   abra `appsscript.json`, apague tudo e cole o novo `automacao/appsscript.json`. Salve.
+4. Escolha a função `instalar` > Executar > autorize.
+5. Escolha `testarAniversario` > Executar: chega no e-mail do escritório um exemplo da mensagem de aniversário.
+6. Escolha `diagnostico` > Executar: o e-mail mostra por qual conta os e-mails saem.
 
-## Como usar no dia a dia
-- Área Interna > aba **Aplicativo do Cliente**: lá aparecem os pedidos de atendimento
-  (responda e mude a situação; o cliente vê a resposta no aplicativo) e os clientes cadastrados.
-- Para o cliente ver os processos: confira o CPF e clique em **Liberar processos**.
-  Aparecem só os processos marcados "Mostrar na Consulta Processual do site", com as mesmas
-  informações da consulta (situação, prazo em aberto e audiência).
+O que passa a acontecer todo dia ~7h: agenda do dia, lembretes de audiência, busca no DJEN
+(OAB/RJ 182.124, nome dos clientes com CPF cadastrado e o seu nome) e feliz aniversário
+para os clientes com e-mail e data de nascimento cadastrados.

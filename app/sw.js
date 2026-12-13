@@ -1,7 +1,7 @@
 /* Aplicativo do Cliente — Bergamini Advocacia
    Guarda as telas no celular para abrir rápido. Os dados (pedidos e processos)
    sempre vêm da internet, nunca ficam guardados aqui. */
-const VERSAO = "bergamini-app-v1";
+const VERSAO = "bergamini-app-v2";
 const ARQUIVOS = ["./", "./index.html", "./app.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "../firebase-config.js"];
 

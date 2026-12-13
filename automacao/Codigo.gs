@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Roda no Google, sozinho, sem ninguém abrir o sistema:
      • Todo dia ~7h ......... agenda do dia (todo dia, mesmo sem nada:
-                              hoje + próximos 7 dias),
+                              hoje + próximos 7 dias), e-mail de feliz
+                              aniversário aos clientes com e-mail,
                               lembrete de audiência 2 dias antes
                               (advogado + cliente) e busca de novas
                               publicações no Comunica PJe (OAB e processos)
@@ -25,11 +26,13 @@ const CFG = {
   projetoFirebase: "bergamini-advogado",
   emailAdvogado: "contato.bergaminiadvocacia@gmail.com",
   // Quem recebe os avisos internos (agenda, lembretes, resumo semanal, falhas).
-  emailsAviso: ["contato.bergaminiadvocacia@gmail.com", "ronaldobergamini.advogado@gmail.com"],
+  // Tudo sai e chega por este e-mail do escritório (pedido do Dr. Ronaldo em 13/12/2026).
+  emailsAviso: ["contato.bergaminiadvocacia@gmail.com"],
   nomeAdvogado: "Dr. Ronaldo Bergamini",
   telefoneAdvogado: "(21) 99922-6406",
   oab: "182124",
   ufOab: "RJ",
+  cpfAdvogado: "05823052766",   // usado na busca diária de publicações (DJEN)
   nomeEscritorio: "Bergamini Advocacia",
   site: "https://bergaminiadvocacia.com.br",
   fuso: "America/Sao_Paulo",
@@ -82,6 +85,8 @@ function diagnostico() {
     log((gatilhos.indexOf(f) >= 0 ? "OK  " : "FALTA ") + "agendamento " + f +
         (gatilhos.indexOf(f) >= 0 ? "" : "  -> rode a função instalar")));
   log("Avisos internos vão para: " + destinoInterno());
+  try { log("Os e-mails saem pela conta: " + Session.getEffectiveUser().getEmail() +
+    (Session.getEffectiveUser().getEmail() === CFG.emailAdvogado ? " (correto)" : "  -> o ideal é instalar o script na conta " + CFG.emailAdvogado)); } catch (e) {}
   log("Backup no OneDrive: " + (oneDriveConfigurado() ? "ligado" : "não configurado (opcional — não afeta a agenda nem os lembretes)"));
   log("Agenda de hoje: " + (PropertiesService.getScriptProperties().getProperty("agendaDia") === hojeISO() ? "já enviada hoje" : "ainda não enviada hoje"));
   log("Cota de e-mails restante hoje: " + MailApp.getRemainingDailyQuota());
@@ -119,6 +124,54 @@ function rotinaDiaria() {
   try { agendaDoDia(); } catch (e) { avisarErro("agenda do dia", e); }
   try { lembretesAudiencia(); } catch (e) { avisarErro("lembretes de audiência", e); }
   try { verificarPublicacoes(); } catch (e) { avisarErro("busca de publicações", e); }
+  try { aniversarios(); } catch (e) { avisarErro("e-mails de aniversário", e); }
+}
+
+/* =========================== ANIVERSÁRIOS =========================== */
+/** Manda "Feliz aniversário" para cada cliente que faz aniversário hoje e tem e-mail.
+    Usa a data de nascimento do cadastro de clientes. Não repete no mesmo ano. */
+function aniversarios() {
+  const hoje = hojeISO(), mmdd = hoje.slice(5), ano = hoje.slice(0, 4);
+  // Quem nasceu em 29/02 recebe em 28/02 nos anos que não são bissextos
+  const bissexto = (+ano % 4 === 0 && +ano % 100 !== 0) || +ano % 400 === 0;
+  const props = PropertiesService.getScriptProperties();
+  const enviados = JSON.parse(props.getProperty("anivEnviados") || "{}");
+  const nomes = [];
+  lerColecao("clientes").forEach(c => {
+    const nasc = String(c.nascimento || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nasc)) return;
+    const dia = nasc.slice(5);
+    if (!(dia === mmdd || (dia === "02-29" && !bissexto && mmdd === "02-28"))) return;
+    const email = String(c.email || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    const chave = (c.id || email) + "|" + ano;
+    if (enviados[chave]) return;
+    enviar(email, "Feliz aniversário, " + primeiroNome(c.nome) + "! — " + CFG.nomeEscritorio, emailAniversario(c));
+    enviados[chave] = hoje;
+    nomes.push(c.nome);
+  });
+  Object.keys(enviados).forEach(k => { if (!k.endsWith("|" + ano)) delete enviados[k]; });
+  props.setProperty("anivEnviados", JSON.stringify(enviados));
+  if (nomes.length) enviar(destinoInterno(), "Aniversariantes de hoje — mensagem enviada",
+    moldura("Aniversariantes de hoje", "<p>Enviamos a mensagem de feliz aniversário para:</p><ul>" +
+      nomes.map(n => "<li>" + esc(n) + "</li>").join("") + "</ul>"));
+}
+
+function primeiroNome(n) { return String(n || "").trim().split(/\s+/)[0] || ""; }
+
+function emailAniversario(c) {
+  return moldura("Feliz aniversário!",
+    "<p style='font-size:16px'>Olá, <b>" + esc(primeiroNome(c.nome)) + "</b>!</p>" +
+    "<p style='font-size:15px;line-height:1.6'>Hoje é um dia especial e não poderíamos deixar de lembrar. " +
+    "Desejamos a você um feliz aniversário, com muita saúde, paz e realizações.</p>" +
+    "<p style='font-size:15px;line-height:1.6'>Obrigado pela confiança no nosso trabalho. Conte sempre conosco.</p>" +
+    "<p style='font-size:15px;margin-top:22px'>Um abraço,<br><b>" + esc(CFG.nomeAdvogado) + "</b><br>" + esc(CFG.nomeEscritorio) +
+    "<br><span style='color:#64748b;font-size:13px'>OAB/" + esc(CFG.ufOab) + " " + esc(CFG.oab) + " · " + esc(CFG.telefoneAdvogado) + "</span></p>");
+}
+
+/** Teste: manda para o e-mail do escritório a mensagem de aniversário de exemplo. */
+function testarAniversario() {
+  enviar(CFG.emailAdvogado, "TESTE — Feliz aniversário, Maria! — " + CFG.nomeEscritorio, emailAniversario({ nome: "Maria Exemplo" }));
 }
 
 /** Lembrete de audiência: envia quando faltam até 2 dias (uma vez por data/horário). */
@@ -357,14 +410,38 @@ function verificarPublicacoes() {
     });
   };
 
-  consultar({ numeroOab: CFG.oab, ufOab: CFG.ufOab });
+  // Marca de onde veio cada publicação encontrada
+  const origem = {};
+  const consultarComo = (params, rotulo, conferir) => {
+    const antes = Object.keys(achadas).length;
+    consultar(params);
+    Object.keys(achadas).forEach(id => {
+      if (origem[id]) return;
+      const it = achadas[id];
+      // Busca por nome: se o CPF aparece no texto, confirma; senão avisa para conferir
+      const ok = !conferir || String(it.texto || "").replace(/\D/g, "").indexOf(conferir) >= 0;
+      origem[id] = rotulo + (conferir ? (ok ? " (CPF confirmado no texto)" : " (busca pelo nome — confira se é a mesma pessoa)") : "");
+    });
+    return Object.keys(achadas).length - antes;
+  };
+
+  consultarComo({ numeroOab: CFG.oab, ufOab: CFG.ufOab }, "OAB/" + CFG.ufOab + " " + CFG.oab);
+  // Seu CPF: o DJEN não pesquisa por CPF, então busca pelo seu nome como parte
+  consultarComo({ nomeParte: "Ronaldo Bergamini" }, "Seu nome como parte", CFG.cpfAdvogado);
+  // CPF de cada cliente cadastrado: busca pelo nome completo do titular do CPF
+  lerColecao("clientes")
+    .filter(c => String(c.doc || "").replace(/\D/g, "").length === 11 && String(c.nome || "").trim().split(/\s+/).length >= 2)
+    .forEach(c => {
+      consultarComo({ nomeParte: String(c.nome).trim() }, "Cliente " + c.nome, String(c.doc).replace(/\D/g, ""));
+      Utilities.sleep(400);
+    });
   lerColecao("processos")
     .filter(p => p.status === "Ativo" && p.cnj && !(p.arquivado !== undefined ? p.arquivado === true : p.status === "Arquivado"))
-    .forEach(p => { consultar({ numeroProcesso: String(p.cnj).replace(/\D/g, "") }); Utilities.sleep(400); });
+    .forEach(p => { consultarComo({ numeroProcesso: String(p.cnj).replace(/\D/g, "") }, "Processo " + p.cnj + " (" + (p.cliente || "") + ")"); Utilities.sleep(400); });
 
   const ids = Object.keys(achadas);
   if (!ids.length) return;
-  const itens = ids.map(id => achadas[id]);
+  const itens = ids.map(id => Object.assign({ __id: id }, achadas[id]));
   const corpo = "<p>Foram encontradas <b>" + itens.length + "</b> nova(s) publicação(ões) no Diário de Justiça Eletrônico Nacional:</p>" +
     itens.map(it => {
       const txt = String(it.texto || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -372,11 +449,14 @@ function verificarPublicacoes() {
         "<b>" + esc(dataBR(String(it.data_disponibilizacao || it.dataDisponibilizacao || "").slice(0, 10))) + " · " +
         esc(it.siglaTribunal || "") + " · " + esc(it.numeroprocessocommascara || it.numero_processo || "") + "</b><br>" +
         "<span style='color:#64748b'>" + esc([it.tipoComunicacao, it.nomeOrgao].filter(Boolean).join(" — ")) + "</span>" +
+        "<div style='font-size:12px;color:#8a6d3b;margin-top:3px'>Encontrada por: " + esc(origem[it.__id] || "") + "</div>" +
         "<div style='margin-top:6px'>" + esc(txt.slice(0, 1500)) + (txt.length > 1500 ? "…" : "") + "</div>" +
         (it.link ? "<div style='margin-top:6px'><a href='" + esc(it.link) + "'>Abrir documento</a></div>" : "") +
         "</div>";
     }).join("") +
-    "<p style='color:#64748b;font-size:12px'>Fonte: comunica.pje.jus.br. Confira sempre no sistema do tribunal antes de contar prazos.</p>";
+    "<p style='color:#64748b;font-size:12px'>Fonte: comunica.pje.jus.br (DJEN). Busca diária pela OAB, pelo nome dos clientes com CPF cadastrado " +
+    "e pelo seu nome (o DJEN não permite pesquisar por CPF; quando o CPF aparece no texto, a publicação vem marcada como confirmada). " +
+    "Confira sempre no sistema do tribunal antes de contar prazos.</p>";
   enviar(destinoInterno(), "Novas publicações — " + itens.length + " encontrada(s)", moldura("Novas publicações", corpo));
 
   ids.forEach(id => vistas[id] = hojeISO());
