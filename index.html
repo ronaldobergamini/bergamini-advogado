@@ -1154,6 +1154,23 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .confirma-cpf .cpf4 { max-width: 9rem; text-align: center; font-size: 1.25rem; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; }
     .confirma-erro { color: #b42318; font-size: 0.86rem; margin: 0.6rem 0 0; min-height: 1.1em; }
     @media (max-width: 560px) { .busca-linha { flex-direction: column; } }
+    /* Banner "Baixe nosso aplicativo" (página inicial) */
+    .app-banner-wrap { background: #061529; color: #fff; padding: 2.6rem 0; border-top: 3px solid #C49A5A; }
+    .app-banner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .app-banner-texto { max-width: 620px; }
+    .app-banner-selo { display: inline-block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #C49A5A; border: 1px solid #C49A5A; border-radius: 999px; padding: 0.2rem 0.75rem; margin-bottom: 0.8rem; }
+    .app-banner h2 { font-family: var(--font-serif); font-size: 2rem; color: #fff; margin: 0 0 0.6rem; }
+    .app-banner p { color: #d8dee8; margin: 0 0 1.3rem; line-height: 1.6; }
+    .btn-app-baixar { display: inline-flex; align-items: center; gap: 0.6rem; background: #C49A5A; color: #061529; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 6px; text-decoration: none; }
+    .btn-app-baixar:hover { background: #d9b47a; }
+    .btn-app-baixar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .app-banner-qr { margin: 0; text-align: center; background: #fff; border-radius: 10px; padding: 0.8rem 0.8rem 0.55rem; flex-shrink: 0; }
+    .app-banner-qr img { display: block; width: 150px; height: 150px; }
+    .app-banner-qr figcaption { font-size: 0.75rem; color: #061529; margin-top: 0.3rem; }
+    @media (max-width: 760px) { .app-banner { flex-direction: column; text-align: center; } .app-banner-qr { display: none; } .app-banner h2 { font-size: 1.6rem; } }
+    .app-chamada { display: flex; gap: 0.9rem; align-items: center; margin: 1.6rem 0 0; padding: 1rem 1.1rem; border: 1px solid #C49A5A; border-radius: 10px; background: #fffaf0; color: #061529; text-decoration: none; font-size: 0.92rem; line-height: 1.45; }
+    .app-chamada:hover { background: #fdf3e0; }
+    .app-chamada svg { width: 34px; height: 34px; flex-shrink: 0; fill: none; stroke: #C49A5A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .consulta-nota { font-size: 0.8rem; color: #64748b; margin: 1.5rem 0 0; line-height: 1.5; text-align: center; }
 
     /* Print styles */
@@ -1367,6 +1384,25 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             <span>Fale Conosco</span>
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- Baixe nosso aplicativo -->
+    <section class="app-banner-wrap" aria-labelledby="app-banner-titulo">
+      <div class="container-custom app-banner">
+        <div class="app-banner-texto">
+          <span class="app-banner-selo">Novo · Grátis</span>
+          <h2 id="app-banner-titulo">Baixe nosso aplicativo</h2>
+          <p>Peça atendimento ou orientação e acompanhe o seu processo direto do celular. Funciona no Android e no iPhone, sem precisar de loja de aplicativos.</p>
+          <a href="app/" class="btn-app-baixar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            <span>Baixar o aplicativo</span>
+          </a>
+        </div>
+        <figure class="app-banner-qr">
+          <img src="app/qr-app.svg" width="150" height="150" alt="QR Code para baixar o aplicativo da Bergamini Advocacia">
+          <figcaption>Aponte a câmera do celular</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -1755,6 +1791,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
         <div class="resultado" id="resultado-consulta" aria-live="polite"></div>
 
+        <a class="app-chamada" href="app/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+          <span><strong>Aplicativo do Cliente (grátis)</strong><br>Instale no celular para pedir atendimento e acompanhar o seu processo sem digitar o número toda vez.</span>
+        </a>
+
         <p class="consulta-nota">
           Informações registradas pelo escritório, atualizadas conforme o acompanhamento do processo. Confirme datas sempre com o advogado ou no site do tribunal.
           Dúvidas: <a href="https://wa.me/5521999226406" target="_blank" rel="noopener noreferrer">WhatsApp (21) 99922-6406</a>.
@@ -1955,6 +1996,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             <li><a href="#home" class="footer-nav-link">Home</a></li>
             <li><a href="#areas" class="footer-nav-link">Áreas de Atuação</a></li>
             <li><a href="#consulta" class="footer-nav-link">Consulta Processual</a></li>
+            <li><a href="app/" class="footer-nav-link">Aplicativo do Cliente</a></li>
             <li><a href="#contato" class="footer-nav-link">Fale Conosco</a></li>
             <li>
               <!-- Link coexistente no mesmo diretório -->
