@@ -312,7 +312,12 @@ function blocosProcesso(r) {
 function cartaoProcesso(numero, r) {
   return '<div class="card proc"><span class="dica">Processo</span><h3>' + esc(fmtCNJ(numero)) + "</h3>" +
     (r.area ? '<p class="area">' + esc(r.area) + "</p>" : "") +
-    (r.status ? '<span class="selo andamento">' + esc(r.status) + "</span>" : "") + blocosProcesso(r) + "</div>";
+    (r.assunto ? '<p class="area"><strong>Assunto:</strong> ' + esc(r.assunto) + "</p>" : "") +
+    (r.reu ? '<p class="area"><strong>Contra:</strong> ' + esc(r.reu) + "</p>" : "") +
+    (r.status ? '<span class="selo andamento">' + esc(r.status) + "</span>" : "") +
+    (r.resultado ? '<div class="resultado' + (r.resultado === "Improcedente" ? " neg" : "") + '"><strong>Processo ' + esc(r.resultado) + "</strong>" +
+      (r.andamento ? " – " + esc(r.andamento) : "") + "</div>" : "") +
+    blocosProcesso(r) + "</div>";
 }
 function mostrarProcessos() {
   const el = $("l-processos");

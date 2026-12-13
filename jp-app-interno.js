@@ -170,8 +170,7 @@ async function cadastrarCliente(uid) {
   if (!confirm("Cadastrar " + c.nome + " na Carteira de Clientes com os dados do aplicativo e liberar os processos?")) return;
   const novo = {
     id: "cli-" + Date.now(), nome: c.nome, doc: fmtCPF(c.cpf), telefone: fmtTel(c.telefone),
-    email: c.email || "", semEmail: false, nascimento: "", endereco: textoEndereco(c.endereco),
-    honorarios: { tipo: "R$", valor: null, forma: "", pago: "", obs: "" }, banco: { naoInformado: true }
+    email: c.email || "", semEmail: false, nascimento: "", endereco: textoEndereco(c.endereco)
   };
   saveStoredClientes([novo].concat(getStoredClientes()));
   try { await updateDoc(doc(db, "app_clientes", uid), { verificado: true, clienteId: novo.id, liberadoEm: serverTimestamp(), liberadoPor: quem() }); }
@@ -195,6 +194,8 @@ function listaProcessos(cli) {
       const comAud = !!p.temAudiencia && !!a.data && !a.cumprido;
       return {
         numero: so(p.cnj), area: p.area || "", status: p.status || "",
+        assunto: p.assunto || "", reu: p.reu || "",
+        resultado: p.resultado || "", andamento: p.resultado ? (p.obs || "") : "",
         prazo: comPrazo ? { data: p.prazo, descricao: p.prazoDesc || "" } : null,
         audiencia: comAud ? { data: a.data, hora: a.hora || "", tipo: a.tipo || "", modo: a.modo || "",
           comarca: a.comarca || "", vara: a.vara || "", local: a.local || "" } : null

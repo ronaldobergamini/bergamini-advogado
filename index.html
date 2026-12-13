@@ -1171,6 +1171,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     .app-chamada { display: flex; gap: 0.9rem; align-items: center; margin: 1.6rem 0 0; padding: 1rem 1.1rem; border: 1px solid #C49A5A; border-radius: 10px; background: #fffaf0; color: #061529; text-decoration: none; font-size: 0.92rem; line-height: 1.45; }
     .app-chamada:hover { background: #fdf3e0; }
     .app-chamada svg { width: 34px; height: 34px; flex-shrink: 0; fill: none; stroke: #C49A5A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .res-resultado { background: #def7ec; color: #03543f; border-radius: 8px; padding: 0.8rem 1rem; margin: 0 0 1rem; line-height: 1.5; white-space: pre-wrap; }
+    .res-resultado.neg { background: #fde8e8; color: #9b1c1c; }
     .consulta-nota { font-size: 0.8rem; color: #64748b; margin: 1.5rem 0 0; line-height: 1.5; text-align: center; }
 
     /* Print styles */
@@ -2451,9 +2453,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           linha("Horário", esc(au.hora)) + linha("Tipo", esc(au.tipo)) + linha("Modalidade", esc(au.modo)) +
           linha("Comarca", esc(au.comarca)) + linha("Vara / Juízo", esc(au.vara)) + linha("Local", local) + "</dl></div>"
         : '<div class="res-bloco"><h4>' + icoAud + 'Audiência</h4><p class="res-sit">Nenhuma audiência agendada.</p></div>';
+      const blocoResultado = r.resultado
+        ? '<div class="res-resultado' + (r.resultado === "Improcedente" ? " neg" : "") + '"><strong>Processo ' + esc(r.resultado) + '</strong>' +
+          (r.andamento ? ' – ' + esc(r.andamento) : "") + "</div>"
+        : "";
       saida.innerHTML =
         '<div class="res-topo"><div><span class="res-rotulo">Processo</span><span class="res-num">' + esc(numero) + '</span></div>' +
         (r.status ? '<span class="res-status">' + esc(r.status) + '</span>' : "") + "</div>" +
+        blocoResultado +
         '<div class="res-grid">' + blocoPrazo + blocoAud + "</div>";
       saida.classList.add("show");
       dica.textContent = "Para consultar outro processo, digite um novo número.";
