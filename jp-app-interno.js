@@ -50,11 +50,11 @@ function iniciar() {
       'Confira se as <strong>regras novas do Firestore</strong> já foram publicadas (arquivo <code>automacao/firestore.rules</code>).</div>';
   };
   subs.push(onSnapshot(collection(db, "app_solicitacoes"), s => {
-    PEDIDOS = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => ms(b.criadoEm) - ms(a.criadoEm));
+    PEDIDOS = s.docs.map(d => maiuscApp(Object.assign({ id: d.id }, d.data()))).sort((a, b) => ms(b.criadoEm) - ms(a.criadoEm));
     $("app-aviso").innerHTML = ""; render();
   }, falhou));
   subs.push(onSnapshot(collection(db, "app_clientes"), s => {
-    CLIENTES_APP = s.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => ms(b.criadoEm) - ms(a.criadoEm));
+    CLIENTES_APP = s.docs.map(d => maiuscApp(Object.assign({ uid: d.id }, d.data()))).sort((a, b) => ms(b.criadoEm) - ms(a.criadoEm));
     carregouApp = true; render(); agendarSinc();
   }, falhou));
 }
@@ -168,6 +168,18 @@ async function bloquear(uid) {
   if (!confirm("Desfazer a liberação? O cliente deixa de ver os processos no aplicativo (continua podendo pedir atendimento).")) return;
   try { await updateDoc(doc(db, "app_clientes", uid), { verificado: false, clienteId: "", liberadoEm: null, liberadoPor: quem() }); }
   catch (e) { alert("Não foi possível alterar: " + (e.code || e.message)); }
+}
+
+// Nome e endereço sempre em MAIÚSCULA (mesmo que o cliente tenha digitado em minúscula)
+function maiuscApp(x) {
+  const M = s => typeof s === "string" ? s.toLocaleUpperCase("pt-BR") : s;
+  if (x.nome) x.nome = M(x.nome);
+  if (x.endereco && typeof x.endereco === "object") {
+    const e = Object.assign({}, x.endereco);
+    ["rua", "complemento", "bairro", "cidade", "uf"].forEach(k => { if (e[k]) e[k] = M(e[k]); });
+    x.endereco = e;
+  } else if (typeof x.endereco === "string") x.endereco = M(x.endereco);
+  return x;
 }
 
 async function cadastrarCliente(uid) {

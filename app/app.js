@@ -126,9 +126,17 @@ function mascaras(pref) {
 }
 mascaras("c"); mascaras("x");
 
+function maiuscPerfil(p) {
+  const M = v => typeof v === "string" ? v.toLocaleUpperCase("pt-BR") : v;
+  if (!p) return p;
+  if (p.nome) p.nome = M(p.nome);
+  if (p.endereco) { const e = Object.assign({}, p.endereco); ["rua", "numero", "complemento", "bairro", "cidade"].forEach(k => { e[k] = M(e[k]); }); p.endereco = e; }
+  return p;
+}
 function lerEndereco(pref) {
   const g = k => $(pref + "-" + k).value.trim();
-  return { cep: so(g("cep")), rua: g("rua"), numero: g("num"), complemento: g("compl"), bairro: g("bairro"), cidade: g("cidade"), uf: g("uf").toUpperCase() };
+  const M = k => g(k).toLocaleUpperCase("pt-BR");
+  return { cep: so(g("cep")), rua: M("rua"), numero: M("num"), complemento: M("compl"), bairro: M("bairro"), cidade: M("cidade"), uf: g("uf").toUpperCase() };
 }
 function textoEndereco(e) {
   e = e || {};
@@ -169,7 +177,7 @@ function modoCadastro(completar) {
 
 $("f-cadastro").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const nome = $("c-nome").value.trim().replace(/\s+/g, " ");
+  const nome = $("c-nome").value.trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR");
   const cpf = so($("c-cpf").value), tel = telGuardar($("c-tel").value);
   const email = completando ? String((USER && USER.email) || "").toLowerCase() : $("c-email").value.trim().toLowerCase();
   const end = lerEndereco("c");
@@ -230,14 +238,14 @@ async function entrar(user) {
       msg("m-cadastro", "Falta pouco: complete o seu cadastro para usar o aplicativo.", "info");
       return;
     }
-    PERFIL = s.data();
+    PERFIL = maiuscPerfil(s.data());
   } catch (e) {
     console.error(e);
     tela("t-entrar"); msg("m-entrar", traduz(e), "erro");
     return;
   }
   desligar.forEach(f => f()); desligar = [];
-  desligar.push(onSnapshot(doc(db, "app_clientes", user.uid), s => { if (s.exists()) { PERFIL = s.data(); mostrarPerfil(); mostrarResumo(); } }, () => {}));
+  desligar.push(onSnapshot(doc(db, "app_clientes", user.uid), s => { if (s.exists()) { PERFIL = maiuscPerfil(s.data()); mostrarPerfil(); mostrarResumo(); } }, () => {}));
   desligar.push(onSnapshot(query(collection(db, "app_solicitacoes"), where("uid", "==", user.uid)), s => {
     PEDIDOS = s.docs.map(d => Object.assign({ id: d.id }, d.data()))
       .sort((a, b) => ((b.criadoEm && b.criadoEm.toMillis ? b.criadoEm.toMillis() : Date.now()) - (a.criadoEm && a.criadoEm.toMillis ? a.criadoEm.toMillis() : Date.now())));
@@ -399,7 +407,7 @@ $("b-editar").addEventListener("click", () => {
 
 $("f-editar").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const nome = $("x-nome").value.trim().replace(/\s+/g, " "), tel = telGuardar($("x-tel").value), end = lerEndereco("x");
+  const nome = $("x-nome").value.trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR"), tel = telGuardar($("x-tel").value), end = lerEndereco("x");
   if (nome.split(" ").length < 2) { msg("m-editar", "Digite o nome completo.", "erro"); return; }
   if (!telValido($("x-tel").value)) { msg("m-editar", TEL_ERRO, "erro"); return; }
   if (!end.rua || !end.cidade) { msg("m-editar", "Informe o endereço e a cidade.", "erro"); return; }

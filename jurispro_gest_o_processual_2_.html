@@ -627,6 +627,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       vertical-align: middle;
     }
 
+    .custom-table th.th-ordenar { cursor: pointer; user-select: none; }
+    .custom-table th.th-ordenar:hover { background-color: #eef2f7; }
+    .custom-table th.th-ordenar .seta { display: inline-block; margin-left: 0.35rem; font-size: 0.75rem; color: #94a3b8; }
+    .custom-table th.th-ordenar.ativo .seta { color: var(--gold, #b8860b); }
+    /* Nomes sempre em letra maiúscula */
+    input.maiusculo { text-transform: uppercase; }
+    input.maiusculo::placeholder { text-transform: none; }
+
     .custom-table tr:hover td {
       background-color: #fbfcfd;
     }
@@ -1352,8 +1360,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               <table class="custom-table">
                 <thead>
                   <tr>
-                    <th>Nº CNJ</th>
-                    <th>Cliente</th>
+                    <th class="th-ordenar" data-tabela="processos" data-campo="cnj" onclick="ordenarPor('processos','cnj')" title="Clique para ordenar">Nº CNJ<span class="seta">⇅</span></th>
+                    <th class="th-ordenar" data-tabela="processos" data-campo="cliente" onclick="ordenarPor('processos','cliente')" title="Clique para ordenar">Cliente<span class="seta">⇅</span></th>
                     <th>Área</th>
                     <th>Status</th>
                     <th>Situação</th>
@@ -1526,7 +1534,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               <table class="custom-table">
                 <thead>
                   <tr>
-                    <th>Nome / Razão Social</th>
+                    <th class="th-ordenar" data-tabela="clientes" data-campo="nome" onclick="ordenarPor('clientes','nome')" title="Clique para ordenar">Nome / Razão Social<span class="seta">⇅</span></th>
                     <th>Documento</th>
                     <th>Telefone</th>
                     <th>E-mail</th>
@@ -1655,11 +1663,11 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <div class="grid-2">
             <div class="form-group">
               <label for="proc-reu">Réu (parte contrária)</label>
-              <input type="text" id="proc-reu" class="form-control" placeholder="Nome da pessoa ou empresa">
+              <input type="text" id="proc-reu" class="form-control maiusculo" placeholder="Nome da pessoa ou empresa">
             </div>
             <div class="form-group">
               <label for="proc-assunto">Assunto</label>
-              <input type="text" id="proc-assunto" class="form-control" placeholder="Ex.: Indenização por danos morais">
+              <input type="text" id="proc-assunto" class="form-control maiusculo" placeholder="Ex.: Indenização por danos morais">
             </div>
           </div>
 
@@ -1797,7 +1805,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
               </div>
               <div class="form-group">
                 <label for="proc-titular">Titular da conta (se diferente)</label>
-                <input type="text" id="proc-titular" class="form-control">
+                <input type="text" id="proc-titular" class="form-control maiusculo">
               </div>
             </div>
           </div>
@@ -1935,7 +1943,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
           <div class="form-group">
             <label for="cli-nome">Nome Completo / Razão Social *</label>
-            <input type="text" id="cli-nome" class="form-control" placeholder="Ex: Carlos Eduardo de Oliveira" required>
+            <input type="text" id="cli-nome" class="form-control maiusculo" placeholder="Ex: Carlos Eduardo de Oliveira" required>
           </div>
 
           <div class="grid-2">
@@ -1966,7 +1974,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
 
           <div class="form-group">
             <label for="cli-end">Endereço</label>
-            <input type="text" id="cli-end" class="form-control" placeholder="Rua, número, complemento, bairro, cidade/UF, CEP">
+            <input type="text" id="cli-end" class="form-control maiusculo" placeholder="Rua, número, complemento, bairro, cidade/UF, CEP">
           </div>
 
         </div>
@@ -2113,6 +2121,43 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    // ---------- Letra maiúscula (nomes, réu, assunto, endereço) ----------
+    function maiusc(s) { return typeof s === "string" ? s.toLocaleUpperCase("pt-BR") : s; }
+    function normCliente(c) {
+      const n = Object.assign({}, c);
+      if (n.nome) n.nome = maiusc(n.nome);
+      if (typeof n.endereco === "string") n.endereco = maiusc(n.endereco);
+      return n;
+    }
+    function normProcesso(p) {
+      const n = Object.assign({}, p);
+      ["cliente", "reu", "assunto"].forEach(k => { if (n[k]) n[k] = maiusc(n[k]); });
+      if (n.banco && n.banco.titular) n.banco = Object.assign({}, n.banco, { titular: maiusc(n.banco.titular) });
+      return n;
+    }
+
+    // ---------- Ordenar as listas (clique no título da coluna) ----------
+    var ORDEM = { processos: { campo: "", dir: 1 }, clientes: { campo: "", dir: 1 } };
+    try { Object.assign(ORDEM, JSON.parse(localStorage.getItem("jp_ordem") || "{}")); } catch (e) {}
+    function ordenarPor(tabela, campo) {
+      const o = ORDEM[tabela];
+      if (o.campo === campo) o.dir = -o.dir; else { o.campo = campo; o.dir = 1; }
+      try { localStorage.setItem("jp_ordem", JSON.stringify(ORDEM)); } catch (e) {}
+      if (tabela === "processos") renderProcessosTable(); else renderClientesTable();
+    }
+    function aplicarOrdem(tabela, lista) {
+      const o = ORDEM[tabela];
+      document.querySelectorAll('th.th-ordenar[data-tabela="' + tabela + '"]').forEach(th => {
+        const ativo = th.dataset.campo === o.campo;
+        th.classList.toggle("ativo", ativo);
+        th.querySelector(".seta").textContent = ativo ? (o.dir === 1 ? "▲" : "▼") : "⇅";
+        th.title = ativo ? (o.dir === 1 ? "Ordem crescente (A→Z). Clique para inverter" : "Ordem decrescente (Z→A). Clique para inverter") : "Clique para ordenar";
+      });
+      if (!o.campo) return lista;
+      return lista.slice().sort((a, b) =>
+        o.dir * String(a[o.campo] || "").localeCompare(String(b[o.campo] || ""), "pt-BR", { numeric: true, sensitivity: "base" }));
     }
 
     function getStoredProcessos() { return CACHE.processos.slice(); }
@@ -2422,14 +2467,14 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const statusFilter = document.getElementById("filter-status").value;
       const arquivoFilter = document.getElementById("filter-arquivo").value;
       const tbody = document.getElementById("table-processos-body");
-      const filtered = getStoredProcessos().filter(p => {
+      const filtered = aplicarOrdem("processos", getStoredProcessos().filter(p => {
         const matchSearch = String(p.cnj || "").toLowerCase().includes(search) ||
                             String(p.cliente || "").toLowerCase().includes(search) ||
                             String(p.area || "").toLowerCase().includes(search);
         const matchArquivo = arquivoFilter === "" ||
                              (arquivoFilter === "arquivados" ? ehArquivado(p) : !ehArquivado(p));
         return matchSearch && matchArquivo && (statusFilter === "" || p.status === statusFilter);
-      });
+      }));
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #888; padding: 1.5rem;">Nenhum processo encontrado para os critérios pesquisados.</td></tr>`;
         return;
@@ -2717,10 +2762,10 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const search = (document.getElementById("search-clientes").value || "").toLowerCase();
       const processos = getStoredProcessos();
       const tbody = document.getElementById("table-clientes-body");
-      const filtered = getStoredClientes().filter(c =>
+      const filtered = aplicarOrdem("clientes", getStoredClientes().filter(c =>
         String(c.nome || "").toLowerCase().includes(search) ||
         String(c.doc || "").toLowerCase().includes(search) ||
-        String(c.email || "").toLowerCase().includes(search));
+        String(c.email || "").toLowerCase().includes(search)));
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #888; padding: 1.5rem;">Nenhum cliente encontrado.</td></tr>`;
         return;
@@ -2756,7 +2801,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const select = document.getElementById("proc-cliente");
       const currentVal = select.value;
       select.innerHTML = '<option value="">Selecione um cliente...</option>' +
-        getStoredClientes().map(c => `<option value="${escapeHtml(c.nome)}">${escapeHtml(c.nome)}</option>`).join("");
+        getStoredClientes().sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR")).map(c => `<option value="${escapeHtml(c.nome)}">${escapeHtml(c.nome)}</option>`).join("");
       if (currentVal) select.value = currentVal;
     }
 
@@ -2845,12 +2890,12 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         prazo: YESNO.prazo ? g("proc-prazo") : "",
         prazoDesc: YESNO.prazo ? g("proc-prazo-desc") : "",
         temAudiencia: YESNO.aud,
-        reu: g("proc-reu"), assunto: g("proc-assunto"), sistema: g("proc-sistema"),
+        reu: maiusc(g("proc-reu")), assunto: maiusc(g("proc-assunto")), sistema: g("proc-sistema"),
         resultado: g("proc-resultado"),
         sentenca: YESNO.arq ? document.getElementById("proc-sentenca").value.trim() : (antigo.sentenca || ""),
         banco: document.getElementById("proc-banco-nao-inf").checked ? { naoInformado: true } : {
           banco: g("proc-banco"), tipo: g("proc-conta-tipo"), agencia: g("proc-agencia"),
-          conta: g("proc-conta"), pix: g("proc-pix"), titular: g("proc-titular")
+          conta: g("proc-conta"), pix: g("proc-pix"), titular: maiusc(g("proc-titular"))
         },
         valorCausa: lerMoeda(g("proc-valor-causa")),
         honorarios: {
@@ -2981,9 +3026,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       const antigo = id ? (clientes.find(c => c.id === id) || {}) : {};
       const novo = Object.assign(JSON.parse(JSON.stringify(antigo)), {
         id: id || ("cli-" + Date.now()),
-        nome: g("cli-nome"), doc: g("cli-doc"), telefone: g("cli-tel"),
+        nome: maiusc(g("cli-nome").replace(/\s+/g, " ")), doc: g("cli-doc"), telefone: g("cli-tel"),
         email: semEmail ? "" : g("cli-email"), semEmail: semEmail,
-        nascimento: g("cli-nasc"), endereco: g("cli-end")
+        nascimento: g("cli-nasc"), endereco: maiusc(g("cli-end"))
       });
 
       // Se o nome mudou, atualiza os processos ligados a ele
@@ -3390,6 +3435,15 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (conferirDeNovo) { conferirDeNovo = false; agendarConferencia(); }
       }
 
+      // Cadastros antigos com letra minúscula: grava de novo em MAIÚSCULA (uma vez só)
+      function passarMaiusculo(col, s, norm) {
+        if (!PERM.editar) return;
+        s.docs.forEach(d => {
+          const x = d.data(), n = norm(x);
+          if (x.id && JSON.stringify(x) !== JSON.stringify(n)) window.JP.salvar(col, n).catch(e => console.warn("Maiúscula:", e));
+        });
+      }
+
       function mostrarApp(user, perfil, admin) {
         // Veio do link do e-mail de aprovação? Volta para a Administração
         if (admin) {
@@ -3414,11 +3468,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         if (window.JPApp) window.JPApp.iniciar();
         const erro = e => { console.error(e); alert("Erro ao carregar dados: " + traduz(e)); };
         assinaturas.push(onSnapshot(collection(db, "processos"), s => {
-          CACHE.processos = s.docs.map(d => d.data()).sort(ordem); refreshAll();
+          CACHE.processos = s.docs.map(d => normProcesso(d.data())).sort(ordem); refreshAll();
+          passarMaiusculo("processos", s, normProcesso);
           CARREGOU.processos = true; agendarConferencia();
         }, erro));
         assinaturas.push(onSnapshot(collection(db, "clientes"), s => {
-          CACHE.clientes = s.docs.map(d => d.data()).sort(ordem); refreshAll();
+          CACHE.clientes = s.docs.map(d => normCliente(d.data())).sort(ordem); refreshAll();
+          passarMaiusculo("clientes", s, normCliente);
           CARREGOU.clientes = true; agendarConferencia();
         }, erro));
         if (admin) {
