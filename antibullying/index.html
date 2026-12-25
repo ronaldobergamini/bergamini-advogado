@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bullying nas escolas: o que a lei pede e como agir | Bergamini Advocacia</title>
+  <meta name="description" content="Obrigações das escolas públicas e privadas na prevenção ao bullying e ao cyberbullying, e passos para agir em um caso.">
+  <meta name="theme-color" content="#061529">
+  <link rel="canonical" href="https://bergaminiadvocacia.com.br/antibullying/">
+  <meta property="og:title" content="Bullying nas escolas: o que a lei pede e como agir | Bergamini Advocacia">
+  <meta property="og:description" content="Obrigações das escolas públicas e privadas na prevenção ao bullying e ao cyberbullying, e passos para agir em um caso.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://bergaminiadvocacia.com.br/antibullying/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23061529'/%3E%3Cpath d='M32 14v34M16 22h32M16 22l-6 13h12l-6-13zm32 0l-6 13h12l-6-13zM22 50h20' stroke='%23C49A5A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='14' r='2.5' fill='%23C49A5A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap">
+  <style>
+    :root {
+      --accent: #C49A5A;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --c-navy: #061529;
+      --c-navy-dark: #040e1b;
+      --c-gold: #C49A5A;
+      --c-gold-hover: #d6af72;
+      --c-gold-subtle: rgba(196, 154, 90, 0.22);
+      --c-text-body: #1c1c1c;
+      --c-text-muted: #535a64;
+      --c-light-bg: #ffffff;
+      --c-light-gray: #f5f6f8;
+      --c-border: #e2e5ea;
+      --c-border-subtle: #edf0f4;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--c-text-body);
+      background-color: var(--c-light-bg);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .serif-font {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--c-navy);
+    }
+
+    /* Top Navigation Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--c-navy);
+      border-bottom: 1px solid rgba(196, 154, 90, 0.28);
+      transition: box-shadow 0.25s ease;
+    }
+    .site-header.scrolled {
+      box-shadow: 0 4px 24px rgba(4, 14, 27, 0.45);
+    }
+
+    .nav-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo Component */
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .brand-link:hover {
+      opacity: 0.95;
+    }
+
+    .brand-logo-svg {
+      width: 44px;
+      height: 48px;
+      stroke: #ffffff;
+      stroke-width: 1.4;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .brand-text-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-left: 0.22em; /* balance letter spacing */
+    }
+    .brand-subline {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      margin-top: 0.18rem;
+    }
+    .brand-subline-rule {
+      flex: 1;
+      height: 1px;
+      background-color: var(--c-gold);
+    }
+    .brand-subline-text {
+      font-family: var(--font-sans);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #e5e9f0;
+      white-space: nowrap;
+    }
+
+    /* Menu Navigation */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      gap: 1.15rem;
+    }
+    .nav-link {
+      white-space: nowrap;
+      text-decoration: none;
+      color: #e2e8f0;
+      font-size: 0.89rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 0.4rem 0.1rem;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--c-gold);
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--c-gold);
+    }
+
+    .btn-internal {
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.05rem;
+      border: 1px solid var(--c-gold);
+      background: transparent;
+      color: var(--c-gold);
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-internal:hover {
+      background-color: var(--c-gold);
+      color: var(--c-navy);
+      border-color: var(--c-gold);
+    }
+    .btn-internal svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: 1.8;
+      stroke: currentColor;
+    }
+
+    /* Mobile hamburger toggle */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid rgba(196, 154, 90, 0.4);
+      border-radius: 4px;
+      padding: 0.45rem;
+      cursor: pointer;
+      color: #ffffff;
+    }
+    .menu-toggle svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Botões de chamada (fundo dourado com texto navy escuro) */
+    .btn-main-dark {
+      background-color: var(--c-gold);
+      color: var(--c-navy) !important;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.82rem 1.85rem;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid var(--c-gold);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-main-dark:hover {
+      background-color: var(--c-gold-hover);
+      border-color: var(--c-gold-hover);
+      color: var(--c-navy) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(196, 154, 90, 0.28);
+    }
+
+    .btn-main-outline {
+      background-color: transparent;
+      color: #ffffff !important;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.82rem 1.85rem;
+      border-radius: 4px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-main-outline:hover {
+      border-color: var(--c-gold);
+      color: var(--c-gold) !important;
+      background-color: rgba(196, 154, 90, 0.08);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--c-navy);
+      color: #d1d8e0;
+      border-top: 1px solid rgba(196, 154, 90, 0.3);
+      padding: 4.5rem 1.5rem 2.25rem;
+    }
+    .footer-container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .footer-top-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1.2fr;
+      gap: 3.5rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .footer-brand .brand-logo-svg {
+      stroke: #ffffff;
+    }
+    .footer-brand .brand-name {
+      color: #ffffff;
+    }
+    .footer-brand .brand-subline-rule {
+      background-color: var(--c-gold);
+    }
+    .footer-brand .brand-subline-text {
+      color: #e5e9f0;
+    }
+    .footer-desc {
+      color: #b0b9c6;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin: 1.25rem 0 0;
+      max-width: 360px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0 0 1.25rem;
+    }
+    .footer-nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .footer-nav-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s ease;
+    }
+    .footer-nav-link:hover {
+      color: var(--c-gold);
+    }
+
+    .footer-contact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .footer-contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .footer-contact-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--c-gold);
+      stroke-width: 1.5;
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+    .footer-contact-item a {
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-contact-item a:hover {
+      color: var(--c-gold);
+    }
+
+    .footer-bottom {
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+    .footer-bottom p {
+      margin: 0;
+    }
+
+    /* Menu compacto: com 7 itens, a barra completa só cabe em telas largas */
+    @media (max-width: 1240px) {
+      .menu-toggle {
+        display: block;
+      }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--c-navy);
+        border-bottom: 1px solid rgba(196, 154, 90, 0.3);
+        flex-direction: column;
+        padding: 1.25rem 1.5rem;
+        gap: 1rem;
+        align-items: flex-start;
+        box-shadow: 0 10px 25px rgba(4, 14, 27, 0.5);
+      }
+      .nav-links.open {
+        display: flex;
+      }
+    }
+
+
+    @media (max-width: 992px) { .footer-top-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
+    /* Páginas de conteúdo */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .nav-link, .btn-internal { white-space: nowrap; }
+    .pg-wrap { max-width: 820px; margin: 0 auto; }
+    .pg-hero { background: var(--c-navy); padding: 4.5rem 1.5rem 4rem; border-bottom: 3px solid var(--c-gold); }
+    .pg-hero h1 { color: #fff; font-size: clamp(2.4rem, 6vw, 3.5rem); line-height: 1.08; margin: 0 0 1rem; text-wrap: balance; }
+    .pg-hero p { color: #d8dee8; font-size: 1.15rem; max-width: 60ch; margin: 0 0 2rem; }
+    .pg-hero p.pg-legenda { font-size: 0.95rem; margin: 1.5rem 0 0; }
+    .pg-hero p.pg-legenda a { color: #d6af72; }
+    .hero-actions.pg-left { justify-content: flex-start; }
+    .pg-sec { padding: 3.75rem 1.5rem; scroll-margin-top: 80px; }
+    .pg-alt { background: var(--c-light-gray); }
+    .pg-sec h2 { font-size: clamp(1.8rem, 4.5vw, 2.25rem); line-height: 1.15; margin: 0 0 1.25rem; text-wrap: balance; }
+    .pg-sec h3 { font-size: 1.45rem; margin: 0 0 0.6rem; }
+    .pg-sec p { font-size: 1.02rem; line-height: 1.7; margin: 0 0 1rem; }
+    .pg-dl { margin: 0; display: grid; grid-template-columns: 230px 1fr; border-top: 2px solid var(--c-gold); }
+    .pg-dl dt, .pg-dl dd { padding: 1.1rem 0; border-bottom: 1px solid var(--c-border); margin: 0; line-height: 1.65; }
+    .pg-dl dt { font-weight: 600; color: var(--c-navy); padding-right: 1.5rem; }
+    .pg-dl dd span { display: block; color: var(--c-text-muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .pg-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 1.5rem 0; }
+    .pg-duo > div { background: #fff; border: 1px solid var(--c-border); border-radius: 6px; padding: 1.5rem; }
+    .pg-duo p:last-child { margin-bottom: 0; }
+    .pg-steps, .pg-list { margin: 0 0 1.25rem; padding-left: 1.4rem; line-height: 1.7; list-style-position: outside; }
+    .pg-steps { list-style-type: decimal; } .pg-list { list-style-type: disc; }
+    .pg-steps li { margin-bottom: 0.9rem; padding-left: 0.4rem; }
+    .pg-list li { margin-bottom: 0.5rem; padding-left: 0.3rem; }
+    .pg-steps li::marker { color: #8a6424; font-weight: 600; } .pg-list li::marker { color: var(--c-gold); }
+    .pg-sec p.pg-note { color: var(--c-text-muted); font-size: 0.92rem; }
+    .pg-sec p a { color: var(--c-navy); }
+    .pg-scroll { overflow-x: auto; margin: 0 0 1.25rem; }
+    .pg-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--c-gold); }
+    .pg-table th, .pg-table td { text-align: left; padding: 0.85rem 0.75rem 0.85rem 0; border-bottom: 1px solid var(--c-border); }
+    .pg-table thead th { color: var(--c-navy); } .pg-table tbody th { font-weight: 500; }
+    .pg-table th:last-child, .pg-table td:last-child { white-space: nowrap; }
+    .pg-table td:last-child { font-weight: 600; color: var(--c-navy); }
+    .pg-sec details { border-bottom: 1px solid var(--c-border); }
+    .pg-sec summary { cursor: pointer; font-weight: 600; color: var(--c-navy); padding: 1.05rem 0; line-height: 1.45; }
+    .pg-fim { background: var(--c-light-gray); padding: 3.25rem 1.5rem; border-top: 1px solid var(--c-border); }
+    .pg-fim p { margin: 0 0 1.25rem; line-height: 1.65; }
+    a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 3px; }
+    @media (max-width: 640px) {
+      .pg-dl { grid-template-columns: 1fr; } .pg-dl dt { border-bottom: 0; padding-bottom: 0; } .pg-dl dd { padding-top: 0.35rem; }
+      .pg-duo { grid-template-columns: 1fr; } .pg-hero { padding-top: 3.25rem; }
+    }
+  </style>
+  <!-- Contagem de acessos: Google Analytics 4 (mesmo projeto do Firebase) com Modo de Consentimento (LGPD) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    (function () {
+      var escolha = null;
+      try { escolha = localStorage.getItem("bergamini_cookies"); } catch (e) {}
+      gtag("consent", "default", {
+        ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+        analytics_storage: escolha === "sim" ? "granted" : "denied"
+      });
+    })();
+    gtag("js", new Date());
+    gtag("config", "G-QEFF7TRVVT", { anonymize_ip: true });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QEFF7TRVVT"></script>
+  <style>
+    .cookie-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2000; max-width: 720px; margin: 0 auto;
+      background: #061529; color: #e2e8f0; border: 1px solid rgba(196,154,90,0.5); border-radius: 8px;
+      padding: 14px 16px; display: none; gap: 12px; align-items: center; flex-wrap: wrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35); font-size: 0.88rem; line-height: 1.45; }
+    .cookie-bar.show { display: flex; }
+    .cookie-bar p { margin: 0; flex: 1; min-width: 220px; }
+    .cookie-bar button { border-radius: 4px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+    .cookie-ok { background: #C49A5A; border: 1px solid #C49A5A; color: #061529; }
+    .cookie-nao { background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="mainHeader">
+    <div class="nav-wrapper">
+      <!-- Logo Oficial Bergamini Advocacia -->
+      <a href="../#home" class="brand-link" aria-label="Bergamini Advocacia - Página Inicial">
+        <!-- Ícone Balança da Justiça com estrela e figuras estilizadas de linha fina -->
+        <svg class="brand-logo-svg" viewBox="0 0 44 48" aria-hidden="true">
+          <!-- Estrela sutil acima do topo -->
+          <polygon points="22,2.5 23.2,5.2 26,5.5 24,7.4 24.6,10.2 22,8.8 19.4,10.2 20,7.4 18,5.5 20.8,5.2" fill="#C49A5A" stroke="none" />
+          <!-- Eixo central da balança com topo estilizado -->
+          <line x1="22" y1="10" x2="22" y2="38" />
+          <!-- Travessão horizontal com anéis nas extremidades -->
+          <line x1="6" y1="16" x2="38" y2="16" />
+          <circle cx="22" cy="16" r="2.2" />
+          <circle cx="6" cy="16" r="1.5" />
+          <circle cx="38" cy="16" r="1.5" />
+          <!-- Prato esquerdo: cordas e prato curvo -->
+          <line x1="6" y1="17.5" x2="2.5" y2="27" />
+          <line x1="6" y1="17.5" x2="9.5" y2="27" />
+          <path d="M 1 27 Q 6 31 11 27 Z" />
+          <!-- Prato direito: cordas e prato curvo -->
+          <line x1="38" y1="17.5" x2="34.5" y2="27" />
+          <line x1="38" y1="17.5" x2="41.5" y2="27" />
+          <path d="M 33 27 Q 38 31 43 27 Z" />
+          <!-- Figuras abstratas laterais sugerindo elevação e proteção -->
+          <path d="M 14 36 C 14 29 17 25 21 24" />
+          <path d="M 30 36 C 30 29 27 25 23 24" />
+          <!-- Base em arco curvo elegante com suporte -->
+          <path d="M 12 43 Q 22 39 32 43" stroke-width="1.6" />
+          <line x1="17" y1="41" x2="27" y2="41" />
+        </svg>
+
+        <div class="brand-text-block">
+          <span class="brand-name">Bergamini</span>
+          <div class="brand-subline">
+            <span class="brand-subline-rule"></span>
+            <span class="brand-subline-text">Advocacia</span>
+            <span class="brand-subline-rule"></span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Botão Hambúrguer Mobile -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu de navegação" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Menu Principal -->
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../#home" class="nav-link" data-route="home">Home</a></li>
+          <li><a href="../#areas" class="nav-link" data-route="areas">Áreas de Atuação</a></li>
+          <li><a href="../previdenciario/" class="nav-link">Previdenciário</a></li>
+          <li><a href="../antibullying/" class="nav-link active" aria-current="page">Bullying Escolar</a></li>
+          <li><a href="../#consulta" class="nav-link" data-route="consulta">Consulta Processual</a></li>
+          <li><a href="../#contato" class="nav-link" data-route="contato">Fale Conosco</a></li>
+          <li>
+            <!-- Link relativo para a pasta coexistente com o sistema interno -->
+            <a href="../jurispro_gest_o_processual_2_.html" class="btn-internal" title="Acessar painel do JurisPro Gestão Processual">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Área Interna</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main>
+<section class="pg-hero"><div class="pg-wrap">
+<h1>Prevenção ao bullying nas escolas</h1>
+<p>O que a legislação pede das instituições de ensino, públicas e privadas, e como agir quando um caso aparece.</p>
+<div class="hero-actions pg-left"><a class="btn-main-dark" href="guia-antibullying-escolas.pdf">Baixar guia básico grátis</a><a class="btn-main-outline" href="../#contato">Fale conosco</a></div>
+<p class="pg-legenda">Há também uma cartilha completa para a equipe escolar, com plano de 30 dias, roteiros de conversa, fichas e modelos de texto. Se tiver interesse, <a href="../#contato">entre em contato</a> para mais informações.</p>
+</div></section>
+<section class="pg-sec"><div class="pg-wrap">
+<h2>O que a lei pede da escola</h2>
+<dl class="pg-dl">
+<dt>Prevenir e combater</dt><dd>Adotar medidas de conscientização, prevenção, diagnóstico e combate à violência e ao bullying. <span>Lei 13.185/2015, art. 5º, e LDB, art. 12, IX</span></dd>
+<dt>Promover a cultura de paz</dt><dd>Planejar ações com esse objetivo no ambiente escolar. <span>LDB, art. 12, X</span></dd>
+<dt>Notificar a violência</dt><dd>Informar ao Conselho Tutelar as ocorrências de violência que envolvam seus alunos, em especial automutilação, tentativa de suicídio e suicídio. <span>LDB, art. 12, VIII, na redação da Lei 15.231/2025</span></dd>
+<dt>Manter fichas e certidões</dt><dd>Ter ficha cadastral e certidão de antecedentes criminais atualizada de todos os colaboradores, mesmo sem receber recursos públicos. Para instituições que recebem recursos públicos, a lei fixa atualização a cada seis meses. <span>ECA, art. 59-A</span></dd>
+<dt>Participar do protocolo local</dt><dd>Os protocolos de proteção cabem ao poder público local, com participação da comunidade escolar e capacitação continuada dos professores. <span>Lei 14.811/2024, art. 3º</span></dd>
+</dl>
+</div></section>
+<section class="pg-sec pg-alt"><div class="pg-wrap">
+<h2>Bullying e cyberbullying são crimes?</h2>
+<p>Desde a Lei 14.811/2024, as duas condutas estão no art. 146-A do Código Penal.</p>
+<div class="pg-duo">
+<div><h3>Bullying</h3><p>Intimidar de modo intencional e repetitivo, sem motivação evidente, por violência física ou psicológica.</p><p><strong>Pena:</strong> multa, se a conduta não constituir crime mais grave.</p></div>
+<div><h3>Cyberbullying</h3><p>A mesma conduta por rede social, aplicativo, jogo on-line ou outro meio digital.</p><p><strong>Pena:</strong> reclusão de 2 a 4 anos e multa, se a conduta não constituir crime mais grave.</p></div>
+</div>
+<p>Crianças e adolescentes não recebem essas penas. A resposta segue o Estatuto da Criança e do Adolescente, com medidas próprias para cada idade.</p>
+</div></section>
+<section class="pg-sec"><div class="pg-wrap">
+<h2>Apareceu um caso: o que fazer</h2>
+<ol class="pg-steps">
+<li><strong>Interrompa e proteja.</strong> Pare a agressão e garanta a segurança da vítima.</li>
+<li><strong>Acolha sem expor.</strong> Ouça a vítima e intervenha com quem agrediu, sem julgamento público.</li>
+<li><strong>Registre com sigilo.</strong> Anote o quê, quem, quando, onde e como, e informe a gestão.</li>
+<li><strong>Comunique as famílias.</strong> Fale com os responsáveis dos dois lados e explique as providências.</li>
+<li><strong>Preserve as provas digitais.</strong> Guarde telas, links e mensagens antes de pedir a remoção. Se houver nudez de criança ou adolescente, não copie nem encaminhe: acione a polícia.</li>
+<li><strong>Notifique e encaminhe.</strong> Informe o Conselho Tutelar e guarde o protocolo. Havendo indício de crime, registre também na polícia.</li>
+<li><strong>Acompanhe.</strong> Reveja o caso, registre a evolução e trabalhe a convivência com a turma.</li>
+</ol>
+<p class="pg-note">Resumo baseado no material do programa <a href="https://www.gov.br/mec/pt-br/escola-que-protege" target="_blank" rel="noopener">Escola que Protege</a>, do Ministério da Educação.</p>
+</div></section>
+<section class="pg-sec pg-alt"><div class="pg-wrap">
+<h2>Atuação do escritório</h2>
+<ul class="pg-list">
+<li>Revisão do regimento escolar e do contrato de prestação de serviços</li>
+<li>Elaboração de fluxo interno, ficha de ocorrência e modelos de comunicação às famílias</li>
+<li>Organização das fichas cadastrais e certidões dos colaboradores</li>
+<li>Palestras e formação para gestores, professores e famílias</li>
+<li>Orientação jurídica à escola em casos concretos</li>
+</ul>
+</div></section>
+<section class="pg-sec"><div class="pg-wrap">
+<h2>Dúvidas comuns</h2>
+<details><summary>A escola particular também precisa de certidão de antecedentes?</summary><p>Sim. O art. 59-A do ECA alcança estabelecimentos educacionais públicos e privados, recebam ou não recursos públicos.</p></details>
+<details><summary>A escola pode responder por um caso de bullying?</summary><p>Pode. Isso depende do que aconteceu e das medidas tomadas. Na rede privada, a relação com as famílias também é regida pelo Código de Defesa do Consumidor. Por isso o registro das providências é tão importante.</p></details>
+<details><summary>E se o cyberbullying acontece fora do horário de aula?</summary><p>Se o conflito envolve alunos e afeta a convivência escolar, convém acolher, registrar e comunicar as famílias. A extensão da responsabilidade da escola precisa ser analisada caso a caso.</p></details>
+</div></section>
+<section class="pg-fim"><div class="pg-wrap">
+<p>Conteúdo informativo, revisado em dezembro de 2026. As regras podem mudar, e cada caso depende da análise dos documentos.</p>
+<a class="btn-main-dark" href="https://wa.me/5521999226406" target="_blank" rel="noopener noreferrer">Entrar em contato pelo WhatsApp</a>
+</div></section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-top-grid">
+        <!-- Logo e Apresentação do Rodapé -->
+        <div class="footer-brand">
+          <a href="../#home" class="brand-link" aria-label="Bergamini Advocacia - Voltar ao início">
+            <svg class="brand-logo-svg" viewBox="0 0 44 48" aria-hidden="true">
+              <polygon points="22,2.5 23.2,5.2 26,5.5 24,7.4 24.6,10.2 22,8.8 19.4,10.2 20,7.4 18,5.5 20.8,5.2" fill="#C49A5A" stroke="none" />
+              <line x1="22" y1="10" x2="22" y2="38" />
+              <line x1="6" y1="16" x2="38" y2="16" />
+              <circle cx="22" cy="16" r="2.2" />
+              <circle cx="6" cy="16" r="1.5" />
+              <circle cx="38" cy="16" r="1.5" />
+              <line x1="6" y1="17.5" x2="2.5" y2="27" />
+              <line x1="6" y1="17.5" x2="9.5" y2="27" />
+              <path d="M 1 27 Q 6 31 11 27 Z" />
+              <line x1="38" y1="17.5" x2="34.5" y2="27" />
+              <line x1="38" y1="17.5" x2="41.5" y2="27" />
+              <path d="M 33 27 Q 38 31 43 27 Z" />
+              <path d="M 14 36 C 14 29 17 25 21 24" />
+              <path d="M 30 36 C 30 29 27 25 23 24" />
+              <path d="M 12 43 Q 22 39 32 43" stroke-width="1.6" />
+              <line x1="17" y1="41" x2="27" y2="41" />
+            </svg>
+            <div class="brand-text-block">
+              <span class="brand-name">Bergamini</span>
+              <div class="brand-subline">
+                <span class="brand-subline-rule"></span>
+                <span class="brand-subline-text">Advocacia</span>
+                <span class="brand-subline-rule"></span>
+              </div>
+            </div>
+          </a>
+          <p class="footer-desc">
+            Advocacia consultiva e contenciosa especializada, orientada por princípios éticos, discrição absoluta e soluções jurídicas estratégicas.
+          </p>
+        </div>
+
+        <!-- Links Rápidos -->
+        <div>
+          <h4 class="footer-col-title">Navegação</h4>
+          <ul class="footer-nav-list">
+            <li><a href="../#home" class="footer-nav-link">Home</a></li>
+            <li><a href="../#areas" class="footer-nav-link">Áreas de Atuação</a></li>
+            <li><a href="../previdenciario/" class="footer-nav-link">Previdenciário e INSS</a></li>
+            <li><a href="../antibullying/" class="footer-nav-link">Bullying Escolar</a></li>
+            <li><a href="../#consulta" class="footer-nav-link">Consulta Processual</a></li>
+            <li><a href="../app/" class="footer-nav-link">Aplicativo do Cliente</a></li>
+            <li><a href="../cartao/" class="footer-nav-link">Cartão de Visita Digital</a></li>
+            <li><a href="../#contato" class="footer-nav-link">Fale Conosco</a></li>
+            <li>
+              <!-- Link coexistente no mesmo diretório -->
+              <a href="../jurispro_gest_o_processual_2_.html" class="footer-nav-link" style="color: #C49A5A; text-decoration: underline; text-underline-offset: 4px;">
+                Área Interna (JurisPro)
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Dados de Contato Repetidos -->
+        <div>
+          <h4 class="footer-col-title">Atendimento</h4>
+          <ul class="footer-contact-list">
+            <li class="footer-contact-item">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <a href="mailto:contato.bergaminiadvocacia@gmail.com">contato.bergaminiadvocacia@gmail.com</a>
+            </li>
+            <li class="footer-contact-item">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <a href="tel:+5521999226406">(21) 99922-6406</a>
+            </li>
+            <li class="footer-contact-item">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Segunda a sexta, das 9h às 18h</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="copyrightYear"></span> Bergamini Advocacia. Todos os direitos reservados. | Dr. Ronaldo Bergamini — OAB/RJ 182.124</p>
+        <p>Hospedado no Registro.br &bull; Advocacia Consultiva e Contenciosa</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('copyrightYear').textContent = new Date().getFullYear();
+    (function () {
+      var b = document.getElementById('menuToggle'), n = document.getElementById('navLinks');
+      b.addEventListener('click', function () { b.setAttribute('aria-expanded', n.classList.toggle('open') ? 'true' : 'false'); });
+    })();
+  </script>
+  <!-- Aviso de cookies (LGPD) -->
+  <div class="cookie-bar" id="cookieBar" role="dialog" aria-label="Aviso de cookies">
+    <p>Usamos cookies de estatística (Google Analytics) apenas para contar visitas e melhorar o site. Nenhum dado é vendido ou usado para anúncios.</p>
+    <button type="button" class="cookie-nao" onclick="escolherCookies('nao')">Recusar</button>
+    <button type="button" class="cookie-ok" onclick="escolherCookies('sim')">Aceitar</button>
+  </div>
+  <script>
+    function escolherCookies(v) {
+      try { localStorage.setItem("bergamini_cookies", v); } catch (e) {}
+      gtag("consent", "update", { analytics_storage: v === "sim" ? "granted" : "denied" });
+      document.getElementById("cookieBar").classList.remove("show");
+    }
+    (function () {
+      var escolha = null;
+      try { escolha = localStorage.getItem("bergamini_cookies"); } catch (e) {}
+      if (!escolha) document.getElementById("cookieBar").classList.add("show");
+    })();
+  </script>
+</body>
+</html>
