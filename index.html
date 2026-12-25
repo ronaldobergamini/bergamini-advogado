@@ -260,12 +260,13 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       list-style: none;
       margin: 0;
       padding: 0;
-      gap: 1.75rem;
+      gap: 1.15rem;
     }
     .nav-link {
+      white-space: nowrap;
       text-decoration: none;
       color: #e2e8f0;
-      font-size: 0.92rem;
+      font-size: 0.89rem;
       font-weight: 500;
       letter-spacing: 0.02em;
       padding: 0.4rem 0.1rem;
@@ -287,6 +288,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
     }
 
     .btn-internal {
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
@@ -1215,13 +1217,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
     }
 
-    @media (max-width: 768px) {
-      .hero-title {
-        font-size: 2.45rem;
-      }
-      .hero-subtitle {
-        font-size: 1.08rem;
-      }
+    /* Menu compacto: com 7 itens, a barra completa só cabe em telas largas */
+    @media (max-width: 1240px) {
       .menu-toggle {
         display: block;
       }
@@ -1241,6 +1238,15 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
       }
       .nav-links.open {
         display: flex;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.45rem;
+      }
+      .hero-subtitle {
+        font-size: 1.08rem;
       }
       .differentiators-grid {
         grid-template-columns: 1fr;
@@ -1347,6 +1353,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
         <ul class="nav-links" id="navLinks">
           <li><a href="#home" class="nav-link" data-route="home">Home</a></li>
           <li><a href="#areas" class="nav-link" data-route="areas">Áreas de Atuação</a></li>
+          <li><a href="previdenciario/" class="nav-link">Previdenciário</a></li>
+          <li><a href="antibullying/" class="nav-link">Bullying Escolar</a></li>
           <li><a href="#consulta" class="nav-link" data-route="consulta">Consulta Processual</a></li>
           <li><a href="#contato" class="nav-link" data-route="contato">Fale Conosco</a></li>
           <li>
@@ -1702,6 +1710,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             <p class="area-text">
               Concessão e restabelecimento de benefícios do INSS: aposentadorias por tempo, idade e especial, auxílio-doença, BPC/LOAS, pensão por morte, revisões de cálculo e planejamento previdenciário.
             </p>
+            <p style="margin: 1rem 0 0;"><a href="previdenciario/" style="color: #061529; font-weight: 600;">Ver regras e documentos do INSS</a></p>
           </div>
         </div>
 
@@ -2002,6 +2011,8 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           <ul class="footer-nav-list">
             <li><a href="#home" class="footer-nav-link">Home</a></li>
             <li><a href="#areas" class="footer-nav-link">Áreas de Atuação</a></li>
+            <li><a href="previdenciario/" class="footer-nav-link">Previdenciário e INSS</a></li>
+            <li><a href="antibullying/" class="footer-nav-link">Bullying Escolar</a></li>
             <li><a href="#consulta" class="footer-nav-link">Consulta Processual</a></li>
             <li><a href="app/" class="footer-nav-link">Aplicativo do Cliente</a></li>
             <li><a href="cartao/" class="footer-nav-link">Cartão de Visita Digital</a></li>
@@ -2159,7 +2170,7 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
           const originalBtnHtml = btnSubmit.innerHTML;
           btnSubmit.innerHTML = '<span>Enviando mensagem...</span>';
           formStatus.className = 'form-status';
-          formStatus.style.display = 'none';
+          formStatus.style.display = '';
 
           fetch(submitUrl, {
             method: 'POST',
@@ -2178,10 +2189,9 @@ table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 
             }
           })
           .catch(error => {
-            // Em caso de bloqueio de CORS ou falha de rede típica de formulários estáticos
-            formStatus.className = 'form-status success';
-            formStatus.innerHTML = '<strong>Mensagem registrada!</strong> Caso necessite de atendimento imediato, recomendamos utilizar nosso botão do WhatsApp acima.';
-            contactForm.reset();
+            // Falha no envio: avisa o visitante e mantém o texto digitado para nova tentativa
+            formStatus.className = 'form-status error';
+            formStatus.innerHTML = '<strong>Não foi possível enviar a mensagem.</strong> Tente novamente ou fale conosco pelo WhatsApp <a href="https://wa.me/5521999226406" target="_blank" rel="noopener noreferrer">(21) 99922-6406</a>.';
           })
           .finally(() => {
             btnSubmit.disabled = false;
